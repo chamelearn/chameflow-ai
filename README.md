@@ -11,7 +11,7 @@ This repository is the source of the free build published on WordPress.org: <htt
 ## Quick answers
 
 - **What does it cost?** The plugin is free and needs no licence key. You supply your own Google Gemini API key, so generation is billed to your Google account. There is no account or subscription with us.
-- **Will it work with my LMS?** Tutor LMS (including Tutor 4.x), MasterStudy, Masteriyo and Academy LMS are integrated, so lesson access follows the course. Adapters for Sensei, LifterLMS and LearnPress ship in the plugin but are not verified, so treat those three as unsupported until they are.
+- **Will it work with my LMS?** Only Tutor LMS is verified end to end: on Tutor LMS 4.2.4 a teacher created an interactive lesson against a Tutor course, an enrolled student opened it, a signed-out visitor was refused, and a signed-in student who was not enrolled was refused with the enrolment message. Six more are detected and wired but not proven end to end: Sensei LMS 4.29.0, LearnPress 4.5.1, LifterLMS 11.1.4, MasterStudy LMS 3.7.61, Masteriyo LMS 3.5.2 and Academy LMS 4.2.0, where the plugin identified the LMS and listed its own course type as a subject. Assume those six do not work until they have been tried.
 - **Do I have to rewrite everything it writes?** No, but you should read it. Every generated section and every question can be edited in place before you publish, and nothing reaches students until you publish the lesson.
 - **Can I use it without an LMS?** Yes. A Share panel gives you a shortcode or a link for a lesson; a learner who is not logged in can take it and their result stays on that device; and the teacher dashboard lists each learner with their exercises, average and XP. What it does not give you is a class list or enrolment: sharing is one lesson at a time.
 - **Where does my content go?** Lesson content and results stay in your site's database. Lesson text or an uploaded file is sent to Google Gemini only when someone on the site asks for an AI action. Uploaded files expire after three days, and the plugin has no analytics or telemetry.
@@ -24,7 +24,7 @@ This repository is the source of the free build published on WordPress.org: <htt
 - Attach a lesson to a video (YouTube, Vimeo or a local file) so students start it from the video.
 - Multiple choice (four options) and true/false exercises, ten questions by default and no more than ten per exercise in this build.
 - Students answer in the lesson player and get feedback on each answer. Progress, exercise results and XP are stored and shown to the student and to the teacher.
-- With Tutor LMS, MasterStudy, Masteriyo or Academy LMS active, lesson access follows the course: a student who cannot open the course does not see its lessons.
+- With an LMS active, a lesson is attached to that LMS's course type and access follows the course: a student who cannot open the course does not see its lessons. Verified on Tutor LMS 4.2.4; the other six in the list above are detected and wired but not verified.
 - On a site with no LMS, the Share panel gives a lesson its own link and shortcode, and learners without an account can still be tracked on the teacher dashboard.
 - Interface strings are translatable, and the interface supports right-to-left languages.
 
@@ -53,7 +53,7 @@ Then open ChameFlow AI > Settings and paste your Gemini API key.
 
 - This build has two question types: multiple choice and true/false. Word order, find-the-error and matching questions, timers, per-answer explanations, shuffled order, retakes, adding questions to an exercise later, mind maps, extra themes and PDF/Word export are in the paid plugin.
 - One exercise stops at ten questions here.
-- Sensei, LifterLMS and LearnPress adapters ship in the code but are unverified. Do not rely on them yet.
+- Of the LMS integrations, only Tutor LMS 4.2.4 has been verified end to end. Sensei LMS 4.29.0, LearnPress 4.5.1, LifterLMS 11.1.4, MasterStudy LMS 3.7.61, Masteriyo LMS 3.5.2 and Academy LMS 4.2.0 are detected and wired but not proven, so do not rely on them yet.
 - There is no course or enrolment layer of its own: without an LMS you share a lesson by link or shortcode, you do not assign it to a class.
 - It does not provide an AI key or proxy your Gemini calls. When the key's quota runs out, generation stops until you add a working key.
 - Generated content is only as good as the source text and the model. Read the output before you publish it to students.
