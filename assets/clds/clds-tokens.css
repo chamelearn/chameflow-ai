@@ -1,0 +1,83 @@
+/* ChameLearn design system (clds) - TOKENS. One file, one source of truth.
+   Scoped to .clds so nothing leaks into the theme or other plugins.
+   Intensity: data-intensity="playful" (student, default) | "quiet" (teacher admin).
+   The colour layer is the plugin's own: assets/css/cl-tokens.css plus getThemeColors()
+   in assets/js/exercises-student.js. Same hues, nothing imported. PALETTE.md lists every
+   value with the element it paints.
+   One colour layer for both intensities. Only size, density and motion change. */
+
+@font-face{font-family:"Nunito";src:url("fonts/Nunito-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/Nunito-700.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/Nunito-800.woff") format("woff");font-weight:800;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/Nunito-900.woff") format("woff");font-weight:900;font-display:swap}
+/* Arabic layer: defined, NOT used until the plugin is translated. The Latin face stays first in the stack. */
+@font-face{font-family:"Baloo Bhaijaan 2";src:url("fonts/BalooBhaijaan2-400.woff") format("woff");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"Baloo Bhaijaan 2";src:url("fonts/BalooBhaijaan2-600.woff") format("woff");font-weight:600;font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"Baloo Bhaijaan 2";src:url("fonts/BalooBhaijaan2-700.woff") format("woff");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"Baloo Bhaijaan 2";src:url("fonts/BalooBhaijaan2-800.woff") format("woff");font-weight:800;font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+
+.clds{
+  /* ---- colour: the plugin's exercise player, unchanged hues ----
+     Each fill carries a darker edge of the same hue for the hard bottom edge. */
+  --clds-violet:#7c3aed;           /* --cl-primary-600: primary button, progress fill, selected border */
+  --clds-violet-edge:#6d28d9;      /* --cl-primary-700: pressable edge, secondary button text */
+  --clds-violet-tint:#f5f3ff;      /* --cl-primary-50: selected option fill, table header, tags */
+  --clds-violet-tint-edge:#ddd6fe; /* --cl-primary-200: border of every tinted surface */
+  --clds-ink:#0f172a;              /* --cl-ink: question text, option text, headings */
+  --clds-ink-2:#334155;            /* --cl-ink-2: secondary text */
+  --clds-ink-3:#64748b;            /* --cl-ink-3: help and muted text */
+  --clds-line:#e2e8f0;             /* --cl-line: card, row and table borders */
+  --clds-line-strong:#cbd5e1;      /* --cl-line-strong base value: input borders */
+  --clds-surface:#ffffff;          /* --cl-surface */
+  --clds-bg:#f8fafc;               /* --cl-bg: page and row hover */
+  --clds-track:#f5f3ff;            /* exercise progress track (primaryLight) */
+  /* state colours, exactly as the exercise player paints them. Nothing deepened, nothing added. */
+  --clds-ok-fill:#ecfdf5;    /* --cl-success-soft: correct option fill */
+  --clds-ok-border:#047857;  /* --cl-success: correct option border */
+  --clds-ok-text:#047857;    /* correct option text, exactly as the plugin paints it */
+  --clds-ok-solid:#047857;   /* Continue button when correct */
+  --clds-ok-edge:#047857;    /* the plugin's successDark is the success tone itself */
+  --clds-bad-fill:#fef2f2;   /* --cl-danger-soft: wrong option fill */
+  --clds-bad-border:#dc2626; /* --cl-danger: wrong option border */
+  --clds-bad-text:#dc2626;   /* wrong option text, exactly as the plugin paints it */
+  --clds-bad-edge:#dc2626;   /* the plugin's dangerDark is the danger tone itself */
+  --clds-xp:#f59e0b;         /* --cl-xp, his amber, unchanged. 2.15:1 on white: flagged, not changed */
+  --clds-xp-icon:#f59e0b;
+  --clds-streak:#f59e0b;     /* same amber, icon only */
+  /* spacing scale */
+  --clds-s1:4px;--clds-s2:8px;--clds-s3:12px;--clds-s4:16px;--clds-s5:24px;--clds-s6:32px;--clds-s7:48px;--clds-s8:64px;
+  /* type */
+  --clds-font:"Nunito","Baloo Bhaijaan 2",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --clds-fw-body:700;--clds-fw-strong:800;--clds-fw-display:900;
+  /* edge geometry. Hard offset, never blurred. */
+  --clds-border:2px;
+  --clds-ease:cubic-bezier(.2,.8,.2,1);
+  /* ---- intensity: playful (default) ---- */
+  --clds-fs-xs:13px;--clds-fs-sm:15px;--clds-fs-body:18px;--clds-fs-lg:22px;--clds-fs-xl:30px;--clds-fs-xxl:40px;
+  --clds-lh:1.5;
+  --clds-r-sm:12px;--clds-r-md:16px;--clds-r-lg:20px;--clds-r-xl:28px;
+  --clds-edge:4px;          /* bottom edge of pressable surfaces */
+  --clds-pad-card:var(--clds-s5);--clds-pad-row:14px 18px;--clds-gap:var(--clds-s4);
+  --clds-btn-pad:16px 28px;--clds-btn-fs:16px;--clds-btn-track:.8px;
+  --clds-progress-h:20px;
+  --clds-motion:1;           /* 1 = press and pop animations on, 0 = off */
+  --clds-tile-colors:1;      /* 1 = multi-colour icon tiles, 0 = brand violet only */
+}
+/* quiet: the same system at a lower volume. Same palette, same flat fills, same 2px borders
+   in a darker tone of each surface, same hard bottom edge, same Chame. What drops is scale,
+   density and motion. */
+.clds[data-intensity="quiet"]{
+  /* type: smaller, same family and weights */
+  --clds-fs-xs:12px;--clds-fs-sm:13px;--clds-fs-body:15px;--clds-fs-lg:18px;--clds-fs-xl:24px;--clds-fs-xxl:30px;
+  --clds-lh:1.45;
+  /* geometry: tighter radii and padding, border still 2px, bottom edge still hard (3px, never blurred) */
+  --clds-r-sm:8px;--clds-r-md:10px;--clds-r-lg:12px;--clds-r-xl:16px;
+  --clds-edge:3px;
+  --clds-pad-card:var(--clds-s4);--clds-pad-row:9px 13px;--clds-gap:var(--clds-s3);
+  --clds-btn-pad:10px 18px;--clds-btn-fs:13px;--clds-btn-track:.4px;
+  --clds-progress-h:10px;
+  /* motion: off. Press stays a hard edge, it just does not move. */
+  --clds-motion:0;
+  /* one accent per screen: brand violet only, no second or third hue in tiles */
+  --clds-tile-colors:0;
+}

@@ -43,15 +43,6 @@
     max-width: 100%;
 }
 
-.video-wrapper iframe,
-.video-wrapper video,
-.video-wrapper embed,
-.video-wrapper object {
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-}
-
 .chamelearn-lesson-button-container {
     text-align: center;
     margin: 30px auto 20px;
@@ -1326,3 +1317,11 @@
 /* Block themes (Twenty Twenty-Five etc.) cap direct children of .entry-content at the content width (645px) and centre them
    with auto margins. The modal is a fixed full-screen overlay, so it must ignore that cap or it covers only a strip on the left. */
 .chamelearn-modal { max-width: none !important; margin: 0 !important; width: 100% !important; left: 0 !important; right: 0 !important; }
+
+/* Text that can arrive in any language: a paragraph takes the direction of its own first strong
+   character, so Arabic punctuation sits at the end of the line instead of jumping to the start. */
+.sm-interaction-content, .sm-interaction-content p, [id^="snippet-"], .cl-question-text,
+.cl-free-option, .exercise-question, .exercise-option, .chamelearn-lesson-body, .cl-lesson-text {
+    unicode-bidi: plaintext;
+    text-align: start;
+}

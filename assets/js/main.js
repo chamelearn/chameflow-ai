@@ -78,10 +78,10 @@ function addSmartToolbar(root) {
     if (existing) existing.remove();
     const toolbar = document.createElement('div');
     toolbar.id = 'smart-toolbar';
-    toolbar.style.cssText = `position: sticky; top: 0; left: 0; right: 0; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-bottom: 1px solid #e2e8f0; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; z-index: 10000 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.05);`;
+    toolbar.style.cssText = `position: sticky; top: 0; left: 0; right: 0; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-bottom: 1px solid #e2e8f0; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 15px; z-index: 10000 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.05);`;
     const titleInput = document.createElement('input');
     titleInput.id = 'lesson-title-input'; titleInput.type = 'text'; titleInput.placeholder = 'Lesson title...'; titleInput.value = state.lessonTitle || '';
-    titleInput.style.cssText = `flex:1; padding:8px 12px; border:2px solid #cbd5e1; border-radius:12px; font-size:16px; outline:none; transition:border-color 0.2s;`;
+    titleInput.style.cssText = `flex:1 1 180px; min-width: 0; padding:8px 12px; border:2px solid #cbd5e1; border-radius:12px; font-size:16px; outline:none; transition:border-color 0.2s;`;
     titleInput.addEventListener('focus', () => titleInput.style.borderColor = '#667eea');
     titleInput.addEventListener('blur', () => titleInput.style.borderColor = '#cbd5e1');
     const statusBtn = document.createElement('button');
@@ -204,62 +204,7 @@ function toggleSectionVisibility(sectionId, card) {
     else { btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>'; btn.className = 'visibility-toggle hidden'; btn.style.color = '#ef4444 !important'; card.style.opacity = '0.65'; card.classList.add('hidden-section'); }
     if (!IS_TEACHER) card.style.display = isVisible ? 'block' : 'none';
 }
-function refreshCardsFromServer() {
-    if (!state.lessonId) return;
-    fetch(`${AJAX_URL}?action=chamelearn_load_interactions&lesson_id=${state.lessonId}&nonce=${NONCE}`)
-        .then(r => r.json())
-        .then(res => {
-            if (!res.success || !res.data?.interactions) return;
-            SECTIONS.forEach(s => state.sections[s.id] = []);
-            res.data.interactions.forEach(inter => {
-                const secId = inter.logical_key;
-                if (!secId) return;
-                state.sections[secId] = [{ id: inter.id, text: inter.content, type: inter.type }];
-                if (secId === 'exercises') try { state.exercisesData = JSON.parse(inter.content); } catch (e) {}
-            });
-            const grid = document.getElementById('cards-grid');
-            if (grid) buildCards(grid);
-        })
-        .catch(err => console.warn('[ChameFlow AI] Could not refresh sections:', err));
-}
-
-// Opens the saved questions themselves, read from the server on demand rather than from local state.
-function openStoredExercisesEditor() {
-    if (!state.lessonId) { showNotification('Open a saved lesson before editing its questions.', 'error'); return; }
-    fetch(`${AJAX_URL}?action=chamelearn_load_interactions&lesson_id=${state.lessonId}&nonce=${NONCE}`)
-        .then(r => r.json())
-        .then(res => {
-            if (!res.success) throw new Error(res.data?.message || 'Could not load the saved questions.');
-            const rows = (res.data?.interactions || []).filter(i => i.logical_key === 'exercises');
-            const row = rows.length ? rows[rows.length - 1] : null;
-            if (!row) { showNotification('There are no saved questions yet. Use Create Exercises first.', 'info'); return; }
-            let items = [];
-            let settings = {};
-            try {
-                const parsed = JSON.parse(row.content);
-                if (Array.isArray(parsed)) items = parsed;
-                else { items = parsed.exercises || []; settings = parsed.settings || {}; }
-            } catch (e) { items = []; }
-            if (!items.length) { showNotification('There are no saved questions to edit yet.', 'info'); return; }
-            // Stored questions use the generation field names; the editor expects correct_answer.
-            items = items.map(it => {
-                const rawType = String(it.type || it.exercise_type || 'mcq').toLowerCase().replace(/[\s-]/g, '_');
-                const type = rawType === 'truefalse' || rawType === 'tf' ? 'true_false' : rawType;
-                const answer = it.correct_answer ?? it.answer ?? it.correct ?? '';
-                const options = Array.isArray(it.options) ? it.options : (Array.isArray(it.choices) ? it.choices : []);
-                return Object.assign({}, it, { type, question: it.question || it.text || '', correct_answer: answer, options });
-            });
-            if (window.ChameLearnExercises?.openEditableInterface) {
-                window.ChameLearnExercises.openEditableInterface(items, state.mainText || '', settings);
-            } else {
-                showNotification('The exercise editor is unavailable on this page.', 'error');
-            }
-        })
-        .catch(err => showNotification('Could not load the saved questions: ' + err.message, 'error'));
-}
-
 function editSectionContent(sectionId, card) {
-    if (sectionId === 'exercises') { openStoredExercisesEditor(); return; }
     const snippet = document.getElementById(`snippet-${sectionId}`);
     if (!snippet) return;
     let content = '';
@@ -291,7 +236,7 @@ function editSectionContent(sectionId, card) {
         if (!newContent) { alert('Content must not be empty'); return; }
         if (interaction) { interaction.innerHTML = formatEducationalText(newContent); interaction.dataset.fullContent = encodeURIComponent(newContent); }
         else snippet.innerHTML = `<div class="sm-interaction-content" data-full-content="${encodeURIComponent(newContent)}">${formatEducationalText(newContent)}</div>`;
-        if (!state.sections[sectionId][0]) state.sections[sectionId].unshift({ text: newContent, edited: true });
+        if (state.sections[sectionId] && !state.sections[sectionId][0]) state.sections[sectionId].unshift({ text: newContent, edited: true });
         else { state.sections[sectionId][0].text = newContent; state.sections[sectionId][0].edited = true; }
         if (state.subjectId) saveInteractionToServer(sectionId, newContent, state.lessonId, state.subjectId, state.videoUrl);
         modal.remove(); document.body.style.overflow = '';
@@ -533,14 +478,15 @@ function loadLessonData() {
     fetch(`${AJAX_URL}?action=chamelearn_load_interactions&lesson_id=${state.lessonId}&nonce=${NONCE}`).then(r => r.json()).then(data => {
         if (!data.success) throw new Error(data.message || 'Failed to load');
         SECTIONS.forEach(s => state.sections[s.id] = []);
+        // Stored rows that are not cards get their own bucket instead of being dropped.
+        ['facts'].forEach(k => { if (!state.sections[k]) state.sections[k] = []; });
         state.exercisesData = [];
         data.data.interactions.forEach(inter => {
             const secId = inter.logical_key;
-            if (!secId) return;
-            // One row per logical key. Rows arrive oldest first, so the last one seen wins,
-            // which is the same row the save path now updates.
-            state.sections[secId] = [{ id: inter.id, text: inter.content, type: inter.type }];
-            if (secId === 'exercises') try { state.exercisesData = JSON.parse(inter.content); } catch (e) {}
+            if (secId && state.sections[secId]) {
+                state.sections[secId].unshift({ id: inter.id, text: inter.content, type: inter.type });
+                if (secId === 'exercises') try { state.exercisesData = JSON.parse(inter.content); } catch (e) {}
+            }
         });
         if (data.data.section_order?.length) state.sectionOrder = data.data.section_order;
         if (data.data.section_visibility) state.sectionVisibility = data.data.section_visibility;
@@ -597,7 +543,6 @@ function setupEventListeners() {
             if (!text && !state.fileReference) return alert('Please enter lesson text or upload a file first!');
             requestSection(sectionId, text);
         }
-        if (e.target.classList.contains('edit-exercises') || e.target.closest('.edit-exercises')) { openStoredExercisesEditor(); return; }
         if (e.target.classList.contains('view-section') || e.target.closest('.view-section')) openFullscreenCard(sectionId, section.title);
         if (e.target.classList.contains('start-exercises') || e.target.closest('.start-exercises')) {
             const text = state.mainText || document.getElementById('sm-text')?.value.trim() || '';
@@ -621,12 +566,11 @@ function setupEventListeners() {
         const header = document.querySelector('#chamelearn-root header h1');
         if (header) {
             const btn = document.createElement('button');
-            btn.id = 'edit-mode-btn'; btn.innerHTML = '<i class="fa-solid fa-pen"></i> Edit Mode';
-            btn.style.cssText = `position:absolute; left:15px; top:15px; background:linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:white; border:none; padding:6px 12px; border-radius:20px; cursor:pointer; font-weight:bold; box-shadow:0 2px 5px rgba(102,126,234,0.3); z-index:100;`;
-            btn.onmouseenter = () => btn.style.transform = 'scale(1.05)';
-            btn.onmouseleave = () => btn.style.transform = 'scale(1)';
-            header.parentElement.style.position = 'relative';
-            header.parentElement.appendChild(btn);
+            btn.id = 'edit-mode-btn'; btn.className = 'clds-edit-mode-btn';
+            btn.innerHTML = '<i class="fa-solid fa-pen"></i> Edit Mode';
+            // In flow above the title: absolutely positioned at left:15/top:15 it sat
+            // on top of the heading once the heading wrapped on a narrow screen.
+            header.parentElement.insertBefore(btn, header);
             btn.addEventListener('click', () => activateEditMode());
         }
     }
@@ -923,10 +867,11 @@ function requestSection(sectionId, text) {
                 result = JSON.stringify(result.exercises);
                 if (data.data.exercises_json) { try { state.exercisesData = typeof data.data.exercises_json === 'string' ? JSON.parse(data.data.exercises_json) : data.data.exercises_json; } catch (e) {} }
             }
-            state.sections[sectionId].unshift({ text: typeof result === 'string' ? result : JSON.stringify(result), ts: new Date().toLocaleString('en-US'), id: null });
+            (state.sections[sectionId] || (state.sections[sectionId] = [])).unshift({ text: typeof result === 'string' ? result : JSON.stringify(result), ts: new Date().toLocaleString('en-US'), id: null });
             if (snippet) {
                 const displayText = typeof result === 'string' ? result : JSON.stringify(result);
-                snippet.innerHTML = `<div class="sm-interaction-content" data-full-content="${encodeURIComponent(displayText)}">${displayText.length > 100 ? escapeHtml(displayText.substring(0, 100)) + '...' : escapeHtml(displayText)}</div>`;
+                const previewText = previewPlain(displayText);
+                snippet.innerHTML = `<div class="sm-interaction-content" data-full-content="${encodeURIComponent(displayText)}">${previewText.length > 100 ? escapeHtml(previewText.substring(0, 100)) + '...' : escapeHtml(previewText)}</div>`;
             }
             showStatus('✅ Success!', '#10b981');
             if (state.subjectId) saveInteractionToServer(sectionId, typeof result === 'string' ? result : JSON.stringify(result), state.lessonId, state.subjectId, state.videoUrl);
@@ -949,7 +894,7 @@ function openFullscreenCard(sectionId, title) {
             fetch(`${AJAX_URL}?action=chamelearn_load_interactions&lesson_id=${state.lessonId}&nonce=${NONCE}`).then(r => r.json()).then(res => {
                 if (res.success) {
                     const inter = res.data.interactions.find(i => i.logical_key === sectionId);
-                    if (inter) { state.sections[sectionId].unshift({ text: inter.content, id: inter.id }); showFullscreenModal(sectionId, title, inter.content); }
+                    if (inter) { (state.sections[sectionId] || (state.sections[sectionId] = [])).unshift({ text: inter.content, id: inter.id }); showFullscreenModal(sectionId, title, inter.content); }
                     else alert('No content for this section yet. Click "Start Now" to create it.');
                 }
             }).catch(err => alert('No data. Try again.'));
@@ -986,6 +931,21 @@ function enableEditingInInteractiveWindows() { console.log('[ChameFlow AI] Edit 
 // ================================================
 // Shared UI helpers and interface builders
 // ================================================
+/* Model output often arrives wrapped in HTML or markdown. The cards show text, so tags are removed
+   before they can be escaped and printed literally. */
+function plainText(text) {
+    let out = String(text == null ? '' : text);
+    /* Entities first: text that arrived already escaped turns back into the characters it stands for,
+       so the tag strip below can still recognise a tag instead of printing it. */
+    out = out.replace(/&nbsp;/gi, ' ').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"').replace(/&#0?39;/g, "'").replace(/&amp;/gi, '&');
+    return out
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/[ \t]+\n/g, '\n')
+        .trim();
+}
 function escapeHtml(text) {
     return String(text == null ? '' : text)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1033,8 +993,6 @@ function saveInteractionToServer(sectionId, content, lessonId, subjectId, videoU
             if (!res.success) throw new Error(res.data?.message || res.message || 'Unable to save interaction.');
             const id = res.data?.interaction_id;
             if (id && state.sections[sectionId]?.[0]) state.sections[sectionId][0].id = id;
-            // Show what the server stored, not what we just sent it.
-            refreshCardsFromServer();
             return res;
         });
 }
@@ -1121,7 +1079,7 @@ function formatEducationalText(text) {
             }
         } catch (e) {}
     }
-    return raw.split(/\r?\n/).map(function (line) {
+    return plainText(raw).split(/\r?\n/).map(function (line) {
         const t = line.trim();
         if (!t) return '';
         if (t.charAt(0) === '\u2022' || t.charAt(0) === '-' || t.charAt(0) === '*') {
@@ -1129,6 +1087,19 @@ function formatEducationalText(text) {
         }
         return '<p>' + escapeHtml(t) + '</p>';
     }).join('');
+}
+/* Card previews show words, never markdown syntax: the generator emits **bold**, *italic*,
+   leading bullets and heading hashes, and a preview with literal asterisks reads as broken text.
+   The full content view still renders the formatting. */
+function previewPlain(text) {
+    return plainText(text)
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/__([^_]+)__/g, '$1')
+        .replace(/(^|\s)\*([^*\n]+)\*/g, '$1$2')
+        .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+        .replace(/^\s*[\u2022\-*]\s+/gm, '')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 function buildSnippetHtml(id, content, hint) {
     if (!content) return escapeHtml(hint);
@@ -1150,7 +1121,7 @@ function buildSnippetHtml(id, content, hint) {
         } catch (e) {}
         return escapeHtml(hint);
     }
-    const lines = String(content).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    const lines = previewPlain(content).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     const out = [];
     let used = 0;
     for (let i = 0; i < lines.length; i++) {
@@ -1177,17 +1148,7 @@ function buildCards(grid) {
         const content=state.sections[id]?.[0]?.text || '';
         const paid = ['mindmap'].includes(id);
         const badge = paid && IS_TEACHER ? '<span class="sm-pro-badge">PRO</span>' : '';
-        let actions;
-        if (id==='exercises') {
-            const hasSaved = !!(content && String(content).trim());
-            actions = '<button class="btn primary start-exercises"><i class="fa-solid fa-wand-magic-sparkles"></i> Create Exercises</button>'
-                + (hasSaved && IS_TEACHER ? '<button class="btn edit-exercises"><i class="fa-solid fa-pen"></i> Edit the saved questions</button>' : '');
-        } else if (paid) {
-            actions = '<button class="btn primary start-mindmap"><i class="fa-solid fa-project-diagram"></i> Start Now</button>';
-        } else {
-            actions = '<button class="btn primary request-section"><i class="fa-solid fa-rocket"></i> Start Now</button><button class="btn view-section"><i class="fa-solid fa-eye"></i> View Results</button>';
-        }
-        card.innerHTML=`<div class="card-inner"><div class="card-front">${badge}<div class="card-title"><i class="fa-solid ${sec.icon}"></i> ${escapeHtml(sec.title)}</div><div class="card-snippet" id="snippet-${id}">${buildSnippetHtml(id, content, sec.hint)}</div><div class="card-actions">${actions}</div></div></div>`;
+        card.innerHTML=`<div class="card-inner"><div class="card-front">${badge}<div class="card-title"><i class="fa-solid ${sec.icon}"></i> ${escapeHtml(sec.title)}</div><div class="card-snippet" id="snippet-${id}">${buildSnippetHtml(id, content, sec.hint)}</div><div class="card-actions">${id==='exercises'?'<button class="btn primary start-exercises"><i class="fa-solid fa-wand-magic-sparkles"></i> Create Exercises</button>':paid?'<button class="btn primary start-mindmap"><i class="fa-solid fa-project-diagram"></i> Start Now</button>':'<button class="btn primary request-section"><i class="fa-solid fa-rocket"></i> Start Now</button><button class="btn view-section"><i class="fa-solid fa-eye"></i> View Results</button>'}</div></div></div>`;
         grid.appendChild(card);
     });
     if (IS_TEACHER && state.editModeActive) addSectionControls();

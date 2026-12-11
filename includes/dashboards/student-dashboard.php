@@ -30,16 +30,16 @@ if (!function_exists('chamelearn_render_student_dashboard')) {
         $top_subjects = function_exists('chamelearn_get_student_top_subjects') ? chamelearn_get_student_top_subjects($user_id, 3) : array();
         $focus_subjects = function_exists('chamelearn_get_student_focus_subjects') ? chamelearn_get_student_focus_subjects($user_id) : array();
         
-        $overall_grade = __('Not started', 'chameflow-ai'); $overall_color = '#94a3b8'; $overall_icon = 'fa-play'; $overall_class = 'grade-not-started';
+        $overall_grade = __('Not started', 'chameflow-ai'); $overall_color = 'var(--clds-ink-3)'; $overall_icon = 'fa-play'; $overall_class = 'grade-not-started';
         $avg = isset($stats['average_percentage']) ? (float)$stats['average_percentage'] : 0;
         
-        if ($avg >= 90) { $overall_grade = __('Excellent', 'chameflow-ai'); $overall_color = '#10b981'; $overall_icon = 'fa-trophy'; $overall_class = 'grade-excellent'; }
-        elseif ($avg >= 80) { $overall_grade = __('Very Good', 'chameflow-ai'); $overall_color = '#3b82f6'; $overall_icon = 'fa-star'; $overall_class = 'grade-very-good'; }
-        elseif ($avg >= 70) { $overall_grade = __('Good', 'chameflow-ai'); $overall_color = '#8b5cf6'; $overall_icon = 'fa-award'; $overall_class = 'grade-good'; }
+        if ($avg >= 90) { $overall_grade = __('Excellent', 'chameflow-ai'); $overall_color = 'var(--clds-ok-text)'; $overall_icon = 'fa-trophy'; $overall_class = 'grade-excellent'; }
+        elseif ($avg >= 80) { $overall_grade = __('Very Good', 'chameflow-ai'); $overall_color = 'var(--clds-violet)'; $overall_icon = 'fa-star'; $overall_class = 'grade-very-good'; }
+        elseif ($avg >= 70) { $overall_grade = __('Good', 'chameflow-ai'); $overall_color = 'var(--clds-violet)'; $overall_icon = 'fa-award'; $overall_class = 'grade-good'; }
         elseif ($avg >= 60) { $overall_grade = __('Pass', 'chameflow-ai'); $overall_color = '#f59e0b'; $overall_icon = 'fa-check'; $overall_class = 'grade-pass'; }
-        elseif ($avg > 0) { $overall_grade = __('Needs improvement', 'chameflow-ai'); $overall_color = '#ef4444'; $overall_icon = 'fa-arrow-up'; $overall_class = 'grade-needs-work'; }
+        elseif ($avg > 0) { $overall_grade = __('Needs improvement', 'chameflow-ai'); $overall_color = 'var(--clds-bad-text)'; $overall_icon = 'fa-arrow-up'; $overall_class = 'grade-needs-work'; }
         ?>
-        <div class="chamelearn-dashboard sm-student-dashboard">
+        <div class="chamelearn-dashboard sm-student-dashboard clds">
             <div class="chamelearn-dashboard-header">
                 <div class="chamelearn-header-content">
                     <h1><i class="fa-solid fa-graduation-cap"></i> <?php esc_html_e('Student Dashboard', 'chameflow-ai'); ?></h1>
@@ -68,7 +68,7 @@ if (!function_exists('chamelearn_render_student_dashboard')) {
                     </div>
                     <div class="sm-stat-card" style="border: 2px solid <?php echo esc_attr($overall_color); ?>;">
                         <div class="sm-stat-icon" style="color: <?php echo esc_attr($overall_color); ?>;"><i class="fa-solid <?php echo esc_attr($overall_icon); ?>"></i></div>
-                        <div class="sm-stat-info"><div class="sm-stat-number" style="color: <?php echo esc_attr($overall_color); ?>; font-size: 14px; line-height: 1.2;"><?php echo esc_html($overall_grade); ?></div><div class="sm-stat-label"><?php esc_html_e('Overall Grade', 'chameflow-ai'); ?></div></div>
+                        <div class="sm-stat-info"><div class="sm-stat-value" style="color: <?php echo esc_attr($overall_color); ?>;"><?php echo esc_html($overall_grade); ?></div><div class="sm-stat-label"><?php esc_html_e('Overall Grade', 'chameflow-ai'); ?></div></div>
                     </div>
                 </div>
             </div>
@@ -76,7 +76,7 @@ if (!function_exists('chamelearn_render_student_dashboard')) {
             <div class="chamelearn-dashboard-content">
                 <?php if (!empty($top_subjects)): ?>
                 <div class="sm-section sm-top-section">
-                    <h2><i class="fa-solid fa-trophy" style="color: #10b981;"></i> <?php esc_html_e('Top Subjects You Excelled In', 'chameflow-ai'); ?></h2>
+                    <h2><i class="fa-solid fa-trophy" style="color: var(--clds-ok-text);"></i> <?php esc_html_e('Top Subjects You Excelled In', 'chameflow-ai'); ?></h2>
                     <div class="sm-top-subjects-grid">
                         <?php foreach ($top_subjects as $index => $subject): ?>
                             <div class="sm-top-subject-card">
@@ -91,7 +91,7 @@ if (!function_exists('chamelearn_render_student_dashboard')) {
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  esc_html_e('Average:', 'chameflow-ai'); ?> <strong><?php echo round($subject['average_score'] ?? 0); ?>%</strong></span>
                                         <span><?php esc_html_e('Exercises:', 'chameflow-ai'); ?> <strong><?php echo intval($subject['total_exercises'] ?? 0); ?></strong></span>
-                                        <?php if (!empty($subject['rank'])): ?><span><?php esc_html_e('Rank:', 'chameflow-ai'); ?> <strong style="color: #667eea;">#<?php echo esc_html($subject['rank']); ?></strong></span><?php endif; ?>
+                                        <?php if (!empty($subject['rank'])): ?><span><?php esc_html_e('Rank:', 'chameflow-ai'); ?> <strong style="color: var(--clds-violet);">#<?php echo esc_html($subject['rank']); ?></strong></span><?php endif; ?>
                                     </div>
                                 </div>
                             </div>
@@ -124,17 +124,17 @@ if (!function_exists('chamelearn_render_student_dashboard')) {
                                     </div>
                                     
                                     <div class="sm-progress-section" style="margin-top: 15px;">
-                                        <div class="sm-progress-label"><span><i class="fa-solid fa-book"></i> <?php esc_html_e('Lesson Completion', 'chameflow-ai'); ?></span><span style="color: #6a11cb; font-weight: 600;"><?php echo intval($perf['lesson_progress_percentage'] ?? 0); ?>%</span></div>
+                                        <div class="sm-progress-label"><span><i class="fa-solid fa-book"></i> <?php esc_html_e('Lesson Completion', 'chameflow-ai'); ?></span><span style="color: var(--clds-violet-edge); font-weight: 600;"><?php echo intval($perf['lesson_progress_percentage'] ?? 0); ?>%</span></div>
                                         <div class="sm-progress-bar" style="height: 10px;"><div class="sm-progress-fill lesson-progress" style="width: <?php echo intval($perf['lesson_progress_percentage'] ?? 0); ?>%;"></div></div>
-                                        <div style="font-size: 12px; color: #718096; margin-top: 5px;"><i class="fa-solid fa-info-circle"></i> <?php
+                                        <div style="font-size: var(--clds-fs-sm); color: var(--clds-ink-3); margin-top: 5px;"><i class="fa-solid fa-info-circle"></i> <?php
 /* translators: %s: placeholder values */
  printf(esc_html__('Completed %1$d out of %2$d lessons', 'chameflow-ai'), intval($perf['completed_lessons'] ?? 0), intval($perf['total_lessons'] ?? 0)); ?></div>
                                     </div>
                                     
                                     <div class="sm-progress-section" style="margin-top: 10px;">
-                                        <div class="sm-progress-label"><span><i class="fa-solid fa-trophy"></i> <?php esc_html_e('Exercise Success Rate', 'chameflow-ai'); ?></span><span style="color: #10b981; font-weight: 600;"><?php echo intval($perf['average_score'] ?? 0); ?>%</span></div>
+                                        <div class="sm-progress-label"><span><i class="fa-solid fa-trophy"></i> <?php esc_html_e('Exercise Success Rate', 'chameflow-ai'); ?></span><span style="color: var(--clds-ok-text); font-weight: 600;"><?php echo intval($perf['average_score'] ?? 0); ?>%</span></div>
                                         <div class="sm-progress-bar" style="height: 10px;"><div class="sm-progress-fill exercise-progress" style="width: <?php echo intval($perf['average_score'] ?? 0); ?>%;"></div></div>
-                                        <div style="font-size: 12px; color: #718096; margin-top: 5px;"><i class="fa-solid fa-info-circle"></i> <?php
+                                        <div style="font-size: var(--clds-fs-sm); color: var(--clds-ink-3); margin-top: 5px;"><i class="fa-solid fa-info-circle"></i> <?php
 /* translators: %s: placeholder values */
  printf(esc_html__('Your average score in %d exercises', 'chameflow-ai'), intval($perf['total_exercises'] ?? 0)); ?></div>
                                     </div>
@@ -166,19 +166,19 @@ if (!function_exists('chamelearn_render_student_dashboard')) {
                                     <h3><?php echo esc_html($subject['subject_name']); ?></h3>
                                     <p><?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
- esc_html_e('Your average score:', 'chameflow-ai'); ?> <strong style="color: #ef4444;"><?php echo round($subject['average_score'] ?? 0); ?>%</strong></p>
+ esc_html_e('Your average score:', 'chameflow-ai'); ?> <strong style="color: var(--clds-bad-text);"><?php echo round($subject['average_score'] ?? 0); ?>%</strong></p>
                                     <p><?php esc_html_e('Completed exercises:', 'chameflow-ai'); ?> <strong><?php echo intval($subject['total_exercises'] ?? 0); ?></strong></p>
                                     <p><?php esc_html_e('Completed lessons:', 'chameflow-ai'); ?> <strong><?php echo intval($subject['completed_lessons'] ?? 0); ?>/<?php echo intval($subject['total_lessons'] ?? 0); ?></strong></p>
-                                    <?php if (!empty($subject['rank'])): ?><p><?php esc_html_e('Your rank in subject:', 'chameflow-ai'); ?> <strong style="color: #667eea;">#<?php echo esc_html($subject['rank']); ?></strong></p><?php endif; ?>
+                                    <?php if (!empty($subject['rank'])): ?><p><?php esc_html_e('Your rank in subject:', 'chameflow-ai'); ?> <strong style="color: var(--clds-violet);">#<?php echo esc_html($subject['rank']); ?></strong></p><?php endif; ?>
                                     
-                                    <div style="margin: 15px 0; padding: 12px; background: #f8fafc; border-radius: 10px;">
+                                    <div style="margin: 15px 0; padding: 12px; background: var(--clds-track); border-radius: 10px;">
                                         <div style="margin-bottom: 8px;">
-                                            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;"><span><?php esc_html_e('Lesson progress', 'chameflow-ai'); ?></span><span style="color: #6a11cb; font-weight: 600;"><?php echo intval($subject['lesson_progress_percentage'] ?? 0); ?>%</span></div>
-                                            <div class="sm-progress-bar" style="height: 6px;"><div class="sm-progress-fill" style="width: <?php echo intval($subject['lesson_progress_percentage'] ?? 0); ?>%; background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);"></div></div>
+                                            <div style="display: flex; justify-content: space-between; font-size: var(--clds-fs-sm); margin-bottom: 4px;"><span><?php esc_html_e('Lesson progress', 'chameflow-ai'); ?></span><span style="color: var(--clds-violet-edge); font-weight: 600;"><?php echo intval($subject['lesson_progress_percentage'] ?? 0); ?>%</span></div>
+                                            <div class="sm-progress-bar" style="height: 6px;"><div class="sm-progress-fill" style="width: <?php echo intval($subject['lesson_progress_percentage'] ?? 0); ?>%; background: linear-gradient(90deg, var(--clds-violet-edge) 0%, #2575fc 100%);"></div></div>
                                         </div>
                                         <div>
-                                            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;"><span><?php esc_html_e('Success rate', 'chameflow-ai'); ?></span><span style="color: #10b981; font-weight: 600;"><?php echo intval($subject['average_score'] ?? 0); ?>%</span></div>
-                                            <div class="sm-progress-bar" style="height: 6px;"><div class="sm-progress-fill" style="width: <?php echo intval($subject['average_score'] ?? 0); ?>%; background: linear-gradient(90deg, #10b981 0%, #0ea5e9 100%);"></div></div>
+                                            <div style="display: flex; justify-content: space-between; font-size: var(--clds-fs-sm); margin-bottom: 4px;"><span><?php esc_html_e('Success rate', 'chameflow-ai'); ?></span><span style="color: var(--clds-ok-text); font-weight: 600;"><?php echo intval($subject['average_score'] ?? 0); ?>%</span></div>
+                                            <div class="sm-progress-bar" style="height: 6px;"><div class="sm-progress-fill" style="width: <?php echo intval($subject['average_score'] ?? 0); ?>%; background: linear-gradient(90deg, var(--clds-ok-text) 0%, #0ea5e9 100%);"></div></div>
                                         </div>
                                     </div>
                                     

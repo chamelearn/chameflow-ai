@@ -1,0 +1,131 @@
+/* ChameLearn design system (clds) - COMPONENTS. Requires clds-tokens.css.
+   Every rule is under .clds. Class names are clds-*. No element selectors outside .clds.
+   Logical properties are used throughout so a later RTL translation needs no redesign. */
+
+.clds,.clds *,.clds *::before,.clds *::after{box-sizing:border-box}
+.clds{font-family:var(--clds-font);font-size:var(--clds-fs-body);line-height:var(--clds-lh);font-weight:var(--clds-fw-body);color:var(--clds-ink);-webkit-font-smoothing:antialiased}
+.clds :where(h1,h2,h3,h4,p){margin:0}
+.clds :focus-visible{outline:3px solid var(--clds-violet);outline-offset:2px}
+
+/* type */
+.clds .clds-h1{font-size:var(--clds-fs-xxl);font-weight:var(--clds-fw-display);line-height:1.12;letter-spacing:-.01em}
+.clds .clds-h2{font-size:var(--clds-fs-xl);font-weight:var(--clds-fw-display);line-height:1.2}
+.clds .clds-h3{font-size:var(--clds-fs-lg);font-weight:var(--clds-fw-display);line-height:1.25}
+.clds .clds-eyebrow{font-size:var(--clds-fs-xs);font-weight:var(--clds-fw-display);letter-spacing:1px;text-transform:uppercase;color:var(--clds-violet)}
+.clds .clds-muted{color:var(--clds-ink-2);font-weight:600}
+.clds .clds-accent{color:var(--clds-violet)}
+
+/* button: solid block + darker bottom edge, moves down onto the edge when pressed */
+.clds .clds-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--clds-s2);cursor:pointer;font:inherit;font-size:var(--clds-btn-fs);font-weight:var(--clds-fw-strong);letter-spacing:var(--clds-btn-track);text-transform:uppercase;text-decoration:none;line-height:1.2;padding:var(--clds-btn-pad);border:0;border-radius:var(--clds-r-md);background:var(--clds-violet);color:#fff;box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge);transition:transform .08s var(--clds-ease),box-shadow .08s var(--clds-ease),filter .1s}
+.clds .clds-btn:hover{filter:brightness(1.06)}
+.clds .clds-btn:active{transform:translateY(var(--clds-edge));box-shadow:0 0 0 var(--clds-violet-edge)}
+/* quiet: the edge stays, the movement does not */
+.clds[data-intensity="quiet"] .clds-btn{transition:filter .1s var(--clds-ease)}
+.clds[data-intensity="quiet"] .clds-btn:active{transform:none;box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge)}
+.clds[data-intensity="quiet"] .clds-btn--secondary:active{box-shadow:0 var(--clds-edge) 0 var(--clds-line-strong)}
+.clds[data-intensity="quiet"] .clds-btn--ok:active{box-shadow:0 var(--clds-edge) 0 var(--clds-ok-solid-edge)}
+.clds .clds-btn[disabled],.clds .clds-btn[aria-disabled="true"]{background:var(--clds-line);color:var(--clds-ink-2);box-shadow:0 var(--clds-edge) 0 var(--clds-line-strong);cursor:not-allowed;filter:none;transform:none}
+.clds .clds-btn--secondary{background:var(--clds-surface);color:var(--clds-violet-edge);border:var(--clds-border) solid var(--clds-line-strong);box-shadow:0 var(--clds-edge) 0 var(--clds-line-strong)}
+.clds .clds-btn--secondary:active{box-shadow:0 0 0 var(--clds-line-strong)}
+.clds .clds-btn--ok{background:var(--clds-ok-solid);box-shadow:0 var(--clds-edge) 0 var(--clds-ok-solid-edge)}
+.clds .clds-btn--ok:active{box-shadow:0 0 0 var(--clds-ok-solid-edge)}
+.clds .clds-btn--bad{background:var(--clds-bad-border);box-shadow:0 var(--clds-edge) 0 var(--clds-bad-edge)}
+.clds .clds-btn--bad:active{box-shadow:0 0 0 var(--clds-bad-edge)}
+.clds[data-intensity="quiet"] .clds-btn--bad:active{box-shadow:0 var(--clds-edge) 0 var(--clds-bad-edge)}
+.clds .clds-btn--sm{padding:7px 12px;font-size:var(--clds-fs-xs)}
+.clds .clds-btn--block{display:flex;width:100%}
+@media (max-width:700px){.clds[data-intensity="playful"] .clds-btn{padding-inline:14px;font-size:14px;letter-spacing:.4px}}
+
+/* card */
+.clds .clds-card{background:var(--clds-surface);border:var(--clds-border) solid var(--clds-line);border-radius:var(--clds-r-lg);padding:var(--clds-pad-card);box-shadow:0 var(--clds-edge) 0 var(--clds-line)}
+.clds .clds-card--tint{background:var(--clds-violet-tint);border-color:var(--clds-violet-tint-edge);box-shadow:none}
+.clds .clds-card--accent{border-color:var(--clds-violet);box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge)}
+.clds .clds-card--flat{box-shadow:none}
+.clds .clds-stack{display:grid;gap:var(--clds-gap)}
+
+/* tag / chip */
+.clds .clds-tag{display:inline-block;font-size:var(--clds-fs-xs);font-weight:var(--clds-fw-display);letter-spacing:.8px;text-transform:uppercase;line-height:1.4;padding:2px 9px;border-radius:calc(var(--clds-r-sm) - 2px);background:var(--clds-violet-tint);color:var(--clds-violet-edge);border:var(--clds-border) solid var(--clds-violet-tint-edge)}
+
+/* numbered node (steps) */
+.clds .clds-node{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--clds-violet);color:#fff;font-weight:var(--clds-fw-display);font-size:var(--clds-fs-lg);box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge)}
+.clds[data-intensity="quiet"] .clds-node{width:28px;height:28px;font-size:var(--clds-fs-sm);box-shadow:0 2px 0 var(--clds-violet-edge)}
+
+/* icon tile: multi-colour at playful (set --clds-tile / --clds-tile-edge inline), violet only at quiet */
+.clds .clds-tile{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:var(--clds-r-sm);font-weight:var(--clds-fw-display);font-size:var(--clds-fs-lg);color:#fff;background:var(--clds-tile,var(--clds-violet));box-shadow:0 3px 0 var(--clds-tile-edge,var(--clds-violet-edge))}
+.clds[data-intensity="quiet"] .clds-tile{width:32px;height:32px;font-size:var(--clds-fs-sm);background:var(--clds-violet);color:#fff;box-shadow:0 2px 0 var(--clds-violet-edge)}
+
+/* row (list item with edge) */
+.clds .clds-row{display:flex;align-items:center;gap:var(--clds-s3);border:var(--clds-border) solid var(--clds-line);border-radius:var(--clds-r-md);padding:var(--clds-pad-row);background:var(--clds-surface);box-shadow:0 3px 0 var(--clds-line)}
+.clds[data-intensity="quiet"] .clds-row{box-shadow:0 2px 0 var(--clds-line)}
+
+/* progress bar: chunky, rounded caps, fill carries a soft highlight stripe at playful */
+.clds .clds-progress{position:relative;flex:1;height:var(--clds-progress-h);border-radius:99px;background:var(--clds-track);overflow:hidden}
+.clds .clds-progress>i{position:absolute;inset-block:0;inset-inline-start:0;width:var(--clds-value,0%);border-radius:99px;background:var(--clds-violet);transition:width .4s var(--clds-ease)}
+.clds[data-intensity="playful"] .clds-progress>i::after{content:"";position:absolute;inset-inline:10px;top:25%;height:25%;border-radius:4px;background:rgba(255,255,255,.35)}
+.clds[data-intensity="quiet"] .clds-progress>i{transition:none}
+
+/* counters */
+.clds .clds-stat{display:inline-flex;align-items:center;gap:6px;font-weight:var(--clds-fw-display);font-size:var(--clds-fs-lg)}
+.clds .clds-stat--xp{color:var(--clds-xp)}.clds .clds-stat--xp svg{color:var(--clds-xp-icon)}
+.clds .clds-stat--streak{color:var(--clds-xp)}.clds .clds-stat--streak svg{color:var(--clds-streak)}
+
+/* answer option */
+.clds .clds-option{display:flex;align-items:center;gap:var(--clds-s4);width:100%;text-align:start;cursor:pointer;font:inherit;font-size:var(--clds-fs-body);font-weight:var(--clds-fw-strong);color:var(--clds-ink);background:var(--clds-surface);border:var(--clds-border) solid var(--clds-line);border-radius:var(--clds-r-md);padding:var(--clds-pad-row);box-shadow:0 var(--clds-edge) 0 var(--clds-line);transition:transform .08s var(--clds-ease),box-shadow .08s var(--clds-ease),background .1s}
+.clds .clds-option:hover{background:var(--clds-violet-tint)}
+.clds .clds-option__key{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border:var(--clds-border) solid var(--clds-line);border-radius:var(--clds-r-sm);font-size:var(--clds-fs-sm);font-weight:var(--clds-fw-display);color:var(--clds-ink-2)}
+.clds .clds-option[aria-pressed="true"],.clds .clds-option.is-selected{background:var(--clds-violet-tint);border-color:var(--clds-violet);box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge);color:var(--clds-violet-edge)}
+.clds .clds-option[aria-pressed="true"] .clds-option__key,.clds .clds-option.is-selected .clds-option__key{background:var(--clds-violet);border-color:var(--clds-violet);color:#fff}
+.clds .clds-option.is-correct{background:var(--clds-ok-fill);border-color:var(--clds-ok-border);box-shadow:0 var(--clds-edge) 0 var(--clds-ok-edge);color:var(--clds-ok-text)}
+.clds .clds-option.is-correct .clds-option__key{background:var(--clds-ok-solid);border-color:var(--clds-ok-solid);color:#fff}
+.clds .clds-option.is-wrong{background:var(--clds-bad-fill);border-color:var(--clds-bad-border);box-shadow:0 var(--clds-edge) 0 var(--clds-bad-edge);color:var(--clds-bad-text)}
+.clds .clds-option.is-wrong .clds-option__key{background:var(--clds-bad-text);border-color:var(--clds-bad-text);color:#fff}
+.clds .clds-option:active:not([disabled]){transform:translateY(var(--clds-edge));box-shadow:0 0 0 transparent}
+.clds .clds-option[disabled]{cursor:default}
+
+/* feedback bar (bottom of the question) */
+.clds .clds-feedback{display:flex;align-items:center;justify-content:space-between;gap:var(--clds-s5);padding:var(--clds-s4) var(--clds-s5);border-top:var(--clds-border) solid var(--clds-ok-border);background:var(--clds-ok-fill);color:var(--clds-ok-text)}
+.clds .clds-feedback--wrong{border-top-color:var(--clds-bad-border);background:var(--clds-bad-fill);color:var(--clds-bad-text)}
+.clds .clds-feedback__title{font-size:var(--clds-fs-lg);font-weight:800}
+.clds .clds-feedback__text{font-size:var(--clds-fs-sm);font-weight:700;margin-top:2px}
+@media (max-width:700px){.clds .clds-feedback{flex-direction:column;align-items:stretch}}
+
+/* speech bubble for Chame */
+.clds .clds-bubble{position:relative;display:inline-block;background:var(--clds-surface);border:var(--clds-border) solid var(--clds-line);border-radius:var(--clds-r-lg);padding:10px 16px;font-weight:var(--clds-fw-strong);box-shadow:0 3px 0 var(--clds-line)}
+.clds .clds-bubble::after{content:"";position:absolute;inset-block-end:-10px;inset-inline-start:28px;width:16px;height:16px;background:var(--clds-surface);border-inline-end:var(--clds-border) solid var(--clds-line);border-block-end:var(--clds-border) solid var(--clds-line);transform:rotate(45deg)}
+.clds .clds-mascot{display:block;height:auto;max-width:100%}
+/* Chame aside: empty state, tip or review note on an admin screen. Tinted, bordered, edged. */
+.clds .clds-aside{display:flex;align-items:center;gap:var(--clds-s3);background:var(--clds-violet-tint);border:var(--clds-border) solid var(--clds-violet-tint-edge);border-radius:var(--clds-r-lg);padding:var(--clds-s3) var(--clds-s4);box-shadow:0 var(--clds-edge) 0 var(--clds-violet-tint-edge)}
+.clds .clds-aside__mascot{flex:none;width:84px;height:auto}
+.clds .clds-aside__text{font-size:var(--clds-fs-sm);font-weight:800;color:var(--clds-violet-edge);line-height:1.35}
+.clds[data-intensity="quiet"] .clds-aside__mascot{width:60px}
+.clds[data-intensity="quiet"] .clds-aside__text{font-weight:700}
+
+/* form fields (teacher admin) */
+.clds .clds-label{display:block;font-size:var(--clds-fs-sm);font-weight:var(--clds-fw-strong);margin-block-end:var(--clds-s1)}
+.clds .clds-input,.clds .clds-select,.clds .clds-textarea{display:block;width:100%;font:inherit;font-size:var(--clds-fs-body);font-weight:700;color:var(--clds-ink);background:var(--clds-surface);border:var(--clds-border) solid var(--clds-line-strong);border-radius:var(--clds-r-sm);padding:var(--clds-pad-row);box-shadow:inset 0 calc(var(--clds-edge) * -.5) 0 var(--clds-line)}
+.clds .clds-input:focus,.clds .clds-select:focus,.clds .clds-textarea:focus{border-color:var(--clds-violet);outline:0;box-shadow:inset 0 calc(var(--clds-edge) * -.5) 0 var(--clds-violet-tint-edge),0 0 0 3px var(--clds-violet-tint-edge)}
+.clds .clds-help{font-size:var(--clds-fs-xs);color:var(--clds-ink-3);font-weight:600;margin-block-start:var(--clds-s1)}
+
+/* table (teacher admin, dense) */
+.clds .clds-table-wrap{border:var(--clds-border) solid var(--clds-line);border-radius:var(--clds-r-lg);overflow:hidden;background:var(--clds-surface)}
+.clds .clds-table{width:100%;border-collapse:collapse;font-size:var(--clds-fs-body)}
+.clds .clds-table th{text-align:start;font-size:var(--clds-fs-xs);letter-spacing:.8px;text-transform:uppercase;font-weight:var(--clds-fw-display);color:var(--clds-ink-2);background:var(--clds-violet-tint);padding:var(--clds-pad-row);border-block-end:var(--clds-border) solid var(--clds-violet-tint-edge)}
+.clds .clds-table td{padding:var(--clds-pad-row);border-block-start:1px solid var(--clds-line);vertical-align:middle}
+.clds .clds-table tbody tr:hover{background:var(--clds-bg)}
+.clds .clds-num{font-variant-numeric:tabular-nums;text-align:end}
+
+/* pills for status (teacher admin) */
+.clds .clds-status{display:inline-block;font-size:var(--clds-fs-xs);font-weight:var(--clds-fw-display);padding:1px 8px;border-radius:99px;border:var(--clds-border) solid var(--clds-line-strong);color:var(--clds-ink-2);background:var(--clds-surface)}
+.clds .clds-status--ok{background:var(--clds-ok-fill);border-color:var(--clds-ok-border);color:var(--clds-ok-text)}
+.clds .clds-status--bad{background:var(--clds-bad-fill);border-color:var(--clds-bad-border);color:var(--clds-bad-text)}
+.clds .clds-status--brand{background:var(--clds-violet-tint);border-color:var(--clds-violet-tint-edge);color:var(--clds-violet-edge)} /* 7.76:1 */
+
+/* tabs (teacher admin) */
+.clds .clds-tabs{display:flex;gap:var(--clds-s1);border-block-end:var(--clds-border) solid var(--clds-line)}
+.clds .clds-tab{font:inherit;font-size:var(--clds-fs-sm);font-weight:var(--clds-fw-strong);color:var(--clds-ink-2);background:none;border:0;border-block-end:3px solid transparent;margin-block-end:-2px;padding:var(--clds-s2) var(--clds-s3);cursor:pointer}
+.clds .clds-tab[aria-selected="true"]{color:var(--clds-violet-edge);border-block-end-color:var(--clds-violet)}
+
+/* motion: only at playful, and never when the user asks for less */
+@keyframes clds-pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.clds[data-intensity="playful"] .clds-option.is-correct,.clds[data-intensity="playful"] .clds-feedback{animation:clds-pop .25s var(--clds-ease)}
+@media (prefers-reduced-motion:reduce){.clds *,.clds *::before,.clds *::after{animation:none!important;transition:none!important}}

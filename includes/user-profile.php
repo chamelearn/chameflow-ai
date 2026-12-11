@@ -45,16 +45,7 @@ if (!function_exists('chamelearn_get_active_lms_name')) {
 if (!function_exists('chamelearn_get_active_lms_icon')) {
     function chamelearn_get_active_lms_icon() {
         $lms = chamelearn_get_active_lms_name();
-        $icons = array(
-            'Tutor LMS'       => 'fa-graduation-cap',
-            'Sensei LMS'      => 'fa-chalkboard-teacher',
-            'LearnPress'      => 'fa-book-open',
-            'LifterLMS'       => 'fa-dumbbell',
-            'MasterStudy LMS' => 'fa-user-graduate',
-            'Masteriyo LMS'   => 'fa-layer-group',
-            'Academy LMS'     => 'fa-school',
-            'WordPress'       => 'fa-wordpress',
-        );
+        $icons = array('Tutor LMS' => 'fa-graduation-cap', 'Sensei LMS' => 'fa-chalkboard-teacher', 'LifterLMS' => 'fa-graduation-cap', 'MasterStudy LMS' => 'fa-graduation-cap', 'WordPress' => 'fa-wordpress');
         return isset($icons[$lms]) ? $icons[$lms] : 'fa-folder';
     }
 }
@@ -144,30 +135,38 @@ if (!function_exists('chamelearn_get_subjects_with_sm_lessons')) {
     }
 }
 
-if (!function_exists('chamelearn_get_lms_course_taxonomy')) {
-    /**
-     * The taxonomy the active LMS files its course categories under.
-     *
-     * One map, used by both category readers below, so the two cannot drift apart
-     * again: they did, and on LifterLMS the subject categories were read from the
-     * core 'category' taxonomy while the course categories were read from
-     * 'course_cat', which is the taxonomy LifterLMS actually registers, and on
-     * LearnPress the subject categories were read from 'category' while the LMS
-     * registers 'course_category'. Both names are taken from a live install of the
-     * plugin, not from its documentation.
-     */
-    function chamelearn_get_lms_course_taxonomy() {
-        $lms = chamelearn_get_active_lms_name();
-        if (in_array($lms, array('Tutor LMS', 'Sensei LMS'), true)) return 'course-category';
-        if ($lms === 'LifterLMS') return 'course_cat';
-        if ($lms === 'LearnPress') return 'course_category';
-        return 'category';
-    }
-}
-
 if (!function_exists('chamelearn_get_lms_categories')) {
+    /**
+     * One map from the active LMS to the taxonomy its course categories live in, so the
+     * category list and the per-subject reader can never drift apart again. Every value here
+     * was read off a live install, not assumed: Tutor and Sensei register course-category,
+     * LearnPress registers course_category (not the core 'category'), LifterLMS and Masteriyo
+     * register course_cat, MasterStudy registers stm_lms_course_taxonomy, Academy registers
+     * academy_courses_category.
+     */
+    function chamelearn_get_lms_course_taxonomy($lms = null) {
+        if ($lms === null) $lms = chamelearn_get_active_lms_name();
+        switch ($lms) {
+            case 'LifterLMS':
+            case 'Masteriyo LMS':
+                return 'course_cat';
+            case 'LearnPress':
+                return 'course_category';
+            case 'Tutor LMS':
+            case 'Sensei LMS':
+                return 'course-category';
+            case 'MasterStudy LMS':
+                return 'stm_lms_course_taxonomy';
+            case 'Academy LMS':
+                return 'academy_courses_category';
+            default:
+                return 'category';
+        }
+    }
+
     function chamelearn_get_lms_categories() {
-        $taxonomy = chamelearn_get_lms_course_taxonomy();
+        $lms = chamelearn_get_active_lms_name();
+        $taxonomy = chamelearn_get_lms_course_taxonomy($lms);
         
         $terms = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => false));
         $categories = array();
@@ -180,7 +179,8 @@ if (!function_exists('chamelearn_get_lms_categories')) {
 
 if (!function_exists('chamelearn_get_subject_categories')) {
     function chamelearn_get_subject_categories($subject_id) {
-        $taxonomy = chamelearn_get_lms_course_taxonomy();
+        $lms = chamelearn_get_active_lms_name();
+        $taxonomy = chamelearn_get_lms_course_taxonomy($lms);
         $terms = wp_get_post_terms($subject_id, $taxonomy, array('fields' => 'ids'));
         return is_wp_error($terms) ? '' : implode(',', $terms);
     }
@@ -239,7 +239,11 @@ if (!function_exists('chamelearn_get_teacher_dashboard_stats')) {
         $teacher_id = get_current_user_id();
         
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-        $total_students = (int)$wpdb->get_var("SELECT COUNT(DISTINCT u.ID) FROM {$wpdb->users} u INNER JOIN {$wpdb->usermeta} um ON u.ID = um.user_id WHERE um.meta_key = '{$wpdb->prefix}capabilities' AND um.meta_value NOT LIKE '%administrator%' AND um.meta_value NOT LIKE '%editor%'");
+        // A student is someone on the roster, someone with a ChameLearn attempt, or a signed-out
+        // device learner. Counting every non-editing WordPress account instead put a subscriber who
+        // never opened a lesson into this card while the table below it listed only real learners,
+        // so the screen showed two numbers for the same thing. The count now comes from that table.
+        $total_students = 0;
         
         $sm_subjects = chamelearn_get_subjects_with_sm_lessons();
         $total_subjects = count($sm_subjects);
@@ -249,25 +253,131 @@ if (!function_exists('chamelearn_get_teacher_dashboard_stats')) {
         $published_lessons = (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}sm_lessons WHERE status = 'published'");
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
         $total_exercises = (int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}sm_exercise_scores WHERE is_first_attempt = 1");
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-        $average_score = (float)$wpdb->get_var("SELECT AVG(score_percentage) FROM {$wpdb->prefix}sm_exercise_scores WHERE is_first_attempt = 1");
+        // Mean of each student's own average, so a teacher can reproduce the number from the rows below it.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
+        $scored_students = (int)$wpdb->get_var("SELECT COUNT(*) FROM (SELECT user_id FROM {$wpdb->prefix}sm_exercise_scores WHERE is_first_attempt = 1 AND user_id > 0 GROUP BY user_id) AS scored");
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
+        $average_score = (float)$wpdb->get_var("SELECT AVG(user_avg) FROM (SELECT AVG(score_percentage) AS user_avg FROM {$wpdb->prefix}sm_exercise_scores WHERE is_first_attempt = 1 AND user_id > 0 GROUP BY user_id) AS per_student");
         
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-        $total_students_active = (int)$wpdb->get_var("SELECT COUNT(DISTINCT user_id) FROM (SELECT user_id FROM {$wpdb->prefix}sm_student_progress UNION SELECT user_id FROM {$wpdb->prefix}sm_exercise_scores WHERE is_first_attempt = 1) AS unique_students");
+        // One definition in both places: a student is active when they are on the roster of one of this
+        // teacher's subjects, whether that comes from ChameLearn activity or from an LMS enrolment. The
+        // subject tab counts those same rows, so the card and the tab cannot disagree.
+        $active_ids = array();
+        if (function_exists('chamelearn_get_subject_students')) {
+            foreach ($sm_subjects as $cs) {
+                foreach (chamelearn_get_subject_students((int)$cs['id']) as $roster_row) {
+                    if (!empty($roster_row['ID'])) $active_ids[(int)$roster_row['ID']] = true;
+                }
+            }
+        }
+        $total_students_active = count($active_ids);
         
+        /*
+         * The panel is built from the roster, not from the scores. Joining the score table directly
+         * meant a teacher with students enrolled and no attempts yet was told there were no active
+         * students, while the subject card above it listed those same students as "Not scored".
+         * Scores are LEFT JOINed and narrowed to this teacher's published lessons, so a student with
+         * no attempts still appears, with a null average and a not-scored state.
+         */
+        $roster_ids = array_keys($active_ids);
+        $top_students = array();
+        if (!empty($roster_ids)) {
+            $roster_placeholders = implode(',', array_fill(0, count($roster_ids), '%d'));
+            // The only interpolation is a list of %d placeholders; every value goes through prepare() below.
+            // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-        $top_students = $wpdb->get_results($wpdb->prepare("
-            SELECT u.ID as user_id, u.display_name, u.user_email,
-                   COUNT(DISTINCT s.lesson_id) as lessons_completed, COUNT(s.id) as total_exercises,
-                   ROUND(AVG(s.score_percentage), 2) as average_score, SUM(s.xp_earned) as total_xp, MAX(s.score_percentage) as best_score
-            FROM {$wpdb->users} u
-            JOIN {$wpdb->prefix}sm_exercise_scores s ON u.ID = s.user_id
-            JOIN {$wpdb->prefix}sm_lessons l ON s.lesson_id = l.id
-            WHERE l.teacher_id = %d AND s.is_first_attempt = 1
-            GROUP BY u.ID ORDER BY average_score DESC, total_xp DESC LIMIT 10",
-            $teacher_id
-        ), ARRAY_A);
+            $top_students = $wpdb->get_results($wpdb->prepare("
+                SELECT u.ID as user_id, u.display_name, u.user_email,
+                       COUNT(DISTINCT s.lesson_id) as lessons_completed, COUNT(s.id) as total_exercises,
+                       ROUND(AVG(s.score_percentage), 2) as average_score, SUM(s.xp_earned) as total_xp, MAX(s.score_percentage) as best_score,
+                       MAX(s.completed_at) as last_seen
+                FROM {$wpdb->users} u
+                LEFT JOIN (
+                    SELECT sc.id, sc.user_id, sc.lesson_id, sc.score_percentage, sc.xp_earned, sc.completed_at
+                    FROM {$wpdb->prefix}sm_exercise_scores sc
+                    INNER JOIN {$wpdb->prefix}sm_lessons sl ON sc.lesson_id = sl.id
+                    WHERE sl.teacher_id = %d AND sc.is_first_attempt = 1
+                ) s ON s.user_id = u.ID
+                WHERE u.ID IN ({$roster_placeholders})
+                GROUP BY u.ID
+                ORDER BY (AVG(s.score_percentage) IS NULL) ASC, AVG(s.score_percentage) DESC, SUM(s.xp_earned) DESC LIMIT 10",
+                array_merge(array($teacher_id), array_map('intval', $roster_ids))
+            ), ARRAY_A);
+            // phpcs:enable
+        } else {
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
+            $top_students = $wpdb->get_results($wpdb->prepare("
+                SELECT u.ID as user_id, u.display_name, u.user_email,
+                       COUNT(DISTINCT s.lesson_id) as lessons_completed, COUNT(s.id) as total_exercises,
+                       ROUND(AVG(s.score_percentage), 2) as average_score, SUM(s.xp_earned) as total_xp, MAX(s.score_percentage) as best_score,
+                       MAX(s.completed_at) as last_seen
+                FROM {$wpdb->users} u
+                JOIN {$wpdb->prefix}sm_exercise_scores s ON u.ID = s.user_id
+                JOIN {$wpdb->prefix}sm_lessons l ON s.lesson_id = l.id
+                WHERE l.teacher_id = %d AND s.is_first_attempt = 1
+                GROUP BY u.ID ORDER BY average_score DESC, total_xp DESC LIMIT 10",
+                $teacher_id
+            ), ARRAY_A);
+        }
         
+        // On a site with no LMS the students are this plugin's own learners, not WordPress users.
+        // The cards and the panels must count the same people, or the page contradicts itself.
+        if (function_exists('chamelearn_standalone_active') && chamelearn_standalone_active()) {
+            $standalone_learners = chamelearn_get_learners(1000);
+            $learner_total = count($standalone_learners);
+            $learner_active = 0;
+            $learner_scored = 0;
+            $learner_avg_sum = 0.0;
+            $learner_rows = array();
+            foreach ($standalone_learners as $learner_row) {
+                $exercises = (int) $learner_row['exercises'];
+                $learner_avg = $learner_row['average_score'] === null ? null : (float) $learner_row['average_score'];
+                if ($exercises > 0) $learner_active++;
+                if ($learner_avg !== null) { $learner_scored++; $learner_avg_sum += $learner_avg; }
+                $learner_rows[] = array(
+                    'user_id' => 0,
+                    'learner_id' => (int) $learner_row['id'],
+                    'display_name' => !empty($learner_row['name']) ? $learner_row['name'] : sprintf(
+                        /* translators: %d: learner row id */
+                        __('Learner #%d', 'chameflow-ai'),
+                        (int) $learner_row['id']
+                    ),
+                    'user_email' => __('Signed out, on this device', 'chameflow-ai'),
+                    'lessons_completed' => 0,
+                    'total_exercises' => $exercises,
+                    'average_score' => $learner_avg === null ? 0 : $learner_avg,
+                    'total_xp' => (int) $learner_row['total_xp'],
+                    'best_score' => $learner_avg,
+                    'last_seen' => $learner_row['last_seen_at'],
+                    'lesson_completion_rate' => 0,
+                );
+            }
+            $total_students += $learner_total;
+            $total_students_active += $learner_active;
+            $scored_total = $scored_students + $learner_scored;
+            if ($scored_total > 0) {
+                $average_score = (($average_score * $scored_students) + $learner_avg_sum) / $scored_total;
+            }
+            $scored_students = $scored_total;
+            $top_students = array_merge($top_students, $learner_rows);
+            usort($top_students, function ($a, $b) {
+                $avg_a = (float) ($a['average_score'] ?? 0);
+                $avg_b = (float) ($b['average_score'] ?? 0);
+                if ($avg_a === $avg_b) {
+                    return (int) ($b['total_xp'] ?? 0) <=> (int) ($a['total_xp'] ?? 0);
+                }
+                return $avg_b <=> $avg_a;
+            });
+        }
+
+        // One list, three readers: the Total students card, the students table and the Top Students
+        // panel all read this array, so they cannot show different numbers for the same thing.
+        $all_students = $top_students;
+        $total_students = count($all_students);
+        if (function_exists('chamelearn_set_dashboard_students')) chamelearn_set_dashboard_students($all_students);
+        $top_students = array_slice($all_students, 0, 10);
+
         if (!empty($top_students)) {
             foreach ($top_students as &$student) {
                 $completed_lessons = 0;
@@ -281,11 +391,19 @@ if (!function_exists('chamelearn_get_teacher_dashboard_stats')) {
                     $teacher_id
                 ), ARRAY_A);
                 
+                // A signed-out learner has user_id 0 and keeps their progress against learner_id, so the
+                // row has to be read by whichever id that student actually writes with.
+                $student_learner_id = (int) ($student['learner_id'] ?? 0);
                 foreach ($student_lessons as $lesson) {
                     $total_lessons_for_student++;
                     $total_sections = max(1, (int)$lesson['total_sections']);
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-                    $progress = $wpdb->get_row($wpdb->prepare("SELECT completed_sections FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND lesson_id = %d AND subject_id = %d", $student['user_id'], $lesson['id'], $lesson['subject_id']), ARRAY_A);
+                    if ($student_learner_id > 0) {
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
+                        $progress = $wpdb->get_row($wpdb->prepare("SELECT completed_sections FROM {$wpdb->prefix}sm_student_progress WHERE learner_id = %d AND lesson_id = %d AND subject_id = %d", $student_learner_id, $lesson['id'], $lesson['subject_id']), ARRAY_A);
+                    } else {
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
+                        $progress = $wpdb->get_row($wpdb->prepare("SELECT completed_sections FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND lesson_id = %d AND subject_id = %d", $student['user_id'], $lesson['id'], $lesson['subject_id']), ARRAY_A);
+                    }
                     
                     if ($progress && !empty($progress['completed_sections'])) {
                         $completed_list = json_decode($progress['completed_sections'], true);
@@ -303,7 +421,7 @@ if (!function_exists('chamelearn_get_teacher_dashboard_stats')) {
             'total_students' => $total_students, 'total_students_active' => $total_students_active,
             'total_subjects' => $total_subjects, 'total_lessons' => $total_lessons,
             'published_lessons' => $published_lessons, 'total_exercises' => $total_exercises,
-            'average_score' => $average_score ? round($average_score, 2) : 0,
+            'average_score' => $average_score ? round($average_score, 2) : 0, 'scored_students' => $scored_students,
             'top_students' => $top_students ? $top_students : array(), 'subject_stats' => $sm_subjects,
         );
     }
@@ -364,6 +482,13 @@ if (!function_exists('chamelearn_ajax_get_subject_details')) {
         if (!$course) wp_send_json_error(array('message' => esc_html__('Subject not found', 'chameflow-ai')));
         $lessons = chamelearn_get_subject_lessons($subject_id);
         $students = function_exists('chamelearn_get_subject_students') ? chamelearn_get_subject_students($subject_id) : array();
+        // The same rule the subject card uses: the mean of the students who have a score, and how many that is.
+        $scored_averages = array();
+        foreach ($students as $scored_row) {
+            if ((int)($scored_row['exercise_count'] ?? 0) > 0) $scored_averages[] = (float)$scored_row['average_score'];
+        }
+        $scored_count = count($scored_averages);
+        $scored_mean = $scored_count > 0 ? array_sum($scored_averages) / $scored_count : null;
         
         ob_start();
         ?>
@@ -372,9 +497,7 @@ if (!function_exists('chamelearn_ajax_get_subject_details')) {
             <div class="sm-subject-summary">
                 <div class="sm-summary-item"><i class="fa-solid fa-users"></i><div><strong><?php echo count($students); ?></strong><span><?php esc_html_e('active students', 'chameflow-ai'); ?></span></div></div>
                 <div class="sm-summary-item"><i class="fa-solid fa-book-open"></i><div><strong><?php echo count($lessons); ?></strong><span><?php esc_html_e('lessons', 'chameflow-ai'); ?></span></div></div>
-                <div class="sm-summary-item"><i class="fa-solid fa-chart-line"></i><div><strong><?php
-// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
- $avg = 0; foreach ($lessons as $l) { $avg += (float)$l['average_score']; } echo count($lessons) > 0 ? round(esc_html($avg) / count($lessons)) : 0; ?>%</strong><span><?php esc_html_e('Overall average', 'chameflow-ai'); ?></span></div></div>
+                <div class="sm-summary-item"><i class="fa-solid fa-chart-line"></i><div><strong><?php echo $scored_mean === null ? '&ndash;' : intval(round($scored_mean)) . '%'; ?></strong><span><?php /* translators: %d: number of students who scored in this subject */ echo $scored_count > 0 ? esc_html(sprintf(_n('Overall average, %d student scored', 'Overall average, %d students scored', $scored_count, 'chameflow-ai'), $scored_count)) : esc_html__('Overall average, no student scored yet', 'chameflow-ai'); ?></span></div></div>
             </div>
             <div class="sm-details-tabs">
                 <button class="sm-tab-btn active" data-tab="lessons" onclick="smShowTab('lessons', this)"><i class="fa-solid fa-book"></i> <?php esc_html_e('ChameFlow AI Lessons', 'chameflow-ai'); ?> (<?php echo count($lessons); ?>)</button>
@@ -440,12 +563,19 @@ if (!function_exists('chamelearn_ajax_get_subject_details')) {
                                     <span class="sm-badge-sm <?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo $student['grade_class']; ?>"><i class="fa-solid fa-award"></i> <?php echo $student['grade']; ?></span>
+                                    <?php if (!empty($student['lms_enrolled'])): ?>
+                                    <span class="sm-badge-sm sm-badge-info" title="<?php echo esc_attr__('Progress through the course in the LMS', 'chameflow-ai'); ?>"><i class="fa-solid fa-graduation-cap"></i> <?php esc_html_e('Course', 'chameflow-ai'); ?> <?php
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+ echo intval(isset($student['lms_progress']) ? $student['lms_progress'] : 0); ?>%</span>
+                                    <?php endif; ?>
                                     <span class="sm-badge-sm"><i class="fa-solid fa-check"></i> <?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo intval($student['exercise_count']); ?> <?php echo _n('exercise', 'exercises', intval($student['exercise_count']), 'chameflow-ai'); ?></span>
-                                    <span class="sm-badge-sm sm-badge-primary"><i class="fa-solid fa-chart-line"></i> <?php
-// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
- echo round($student['average_score']); ?>%</span>
+                                                                        <?php if (intval($student['exercise_count']) > 0): ?>
+                                    <span class="sm-badge-sm sm-badge-primary"><i class="fa-solid fa-chart-line"></i> <?php echo esc_html(round($student['average_score'])); ?>%</span>
+                                    <?php else: ?>
+                                    <span class="sm-badge-sm" title="<?php echo esc_attr__('No ChameLearn exercise attempted yet, so there is no score to show', 'chameflow-ai'); ?>"><i class="fa-solid fa-minus"></i> <?php esc_html_e('Not scored', 'chameflow-ai'); ?></span>
+                                    <?php endif; ?>
                                     <span class="sm-badge-sm sm-badge-success"><i class="fa-solid fa-star"></i> <?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo intval($student['total_xp']); ?> XP</span>

@@ -1,8 +1,8 @@
 === ChameFlow AI ===
 Tags: ai, lesson, quiz, tutor-lms, elearning
 Requires at least: 5.8
-Tested up to: 7.1
-Stable tag: 1.0.30
+Tested up to: 7.2
+Stable tag: 1.2.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,7 +15,7 @@ ChameFlow AI helps teachers turn educational content into focused, interactive l
 
 Teachers can create lessons from text or supported files, connect lessons to video content, edit generated sections, publish lessons, and track learner progress. Students can access the lessons available to them and complete the built-in interactive exercises.
 
-The WordPress.org build works without an LMS: teachers create, publish and edit lessons, and students open a lesson from the page or video it is attached to. It includes Multiple Choice and True/False exercises, lesson progress, exercise results, video-linked lessons, lesson access that follows Tutor LMS course access, and a student lesson interface. Optional links to additional ChameFlow AI products are provided only where relevant; premium implementations are not bundled in this plugin.
+The WordPress.org build is fully functional on its own. It includes Multiple Choice and True/False exercises, lesson progress, exercise results, video-linked lessons, lesson access that follows Tutor LMS course access, and a student lesson interface. Optional links to additional ChameFlow AI products are provided only where relevant; premium implementations are not bundled in this plugin.
 
 = Core learning workflow =
 
@@ -63,88 +63,50 @@ This plugin is the free edition and works on its own. A separate paid plugin, Ch
 * Adding more questions to an exercise after it was created, and no ten-question cap: free exercises stop at ten questions, Pro does not.
 * Mind maps generated from the lesson, and additional visual themes.
 * PDF and Word export of lessons.
-* Licences for 1, 10 or 25 sites (Teacher, Department and School).
+* Licences: Teacher for one site, School for one site with up to 25 teachers, and Agency for 25 sites.
 
 Details and current pricing: https://chamelearn.online/
 
 == Screenshots ==
 
-1. The lesson editor: the lesson text at the top, and the generated sections below it, each one ready to open, edit or regenerate.
-2. A generated section opened for review: the comprehension questions written from the lesson text, with the answer to each one.
-3. A student answering a Multiple Choice question in the exercise player, question 1 of 10, with progress and score visible.
-4. The result screen a student sees at the end of an exercise: correct answers, wrong answers, total, percentage and XP earned.
-
-== External Services ==
-
-ChameFlow AI uses the Google Gemini API for requested AI generation and file processing.
-
-Data is sent to Google only after an authenticated user initiates an AI action. Depending on the action, the request may contain lesson text or the complete uploaded source file.
-
-Service: https://ai.google.dev/gemini-api
-Terms: https://ai.google.dev/gemini-api/terms
-Privacy: https://policies.google.com/privacy
-
-ChameFlow AI does not include third-party analytics, advertising trackers, or telemetry services.
-
-== Privacy ==
-
-Lesson content, exercise results, student progress, and ChameFlow AI preferences are stored in the site's WordPress database.
-
-Uploaded AI source files are temporarily stored on the WordPress site, associated with the uploading user, and expire after three days. Files are also removed when the associated WordPress user is deleted.
-
-When an AI action is requested, the relevant lesson text or source file is sent to Google Gemini. Site administrators should review Google's terms and privacy policy and provide any additional privacy information required for their site.
-
-The plugin provides WordPress personal-data export and erasure integrations for supported stored data.
-
-== Installation ==
-
-1. Upload the `chameflow-ai` folder to `/wp-content/plugins/`, or install the ZIP from **Plugins > Add New > Upload Plugin**.
-2. Activate **ChameFlow AI**.
-3. Open **ChameFlow AI > Settings** and add a Google Gemini API key.
-4. Create a lesson from educational text or a supported file.
-5. Publish the lesson and associate it with supported LMS/video content as needed.
-
-== Frequently Asked Questions ==
-
-= Is ChameFlow AI free? =
-Yes. The WordPress.org plugin is a complete free plugin and does not require a license key or paid activation to use its included functionality. Optional links to separate ChameFlow AI products may appear in relevant teacher/admin contexts.
-
-= What does the Pro version add? =
-ChameLearn Pro adds the question types Word Order, Find Error and Matching, timers, answer explanations, shuffled order, retakes, adding questions to an existing exercise, mind maps, additional themes, PDF and Word export, and removes the ten-question cap. The free plugin is complete on its own and needs no licence key.
-
-= How many questions can one exercise have? =
-Up to ten in this free edition. ChameLearn Pro removes that cap.
-
-= Do I need a Google Gemini API key? =
-Yes, AI generation requires a Google Gemini API key. The plugin does not provide a bundled API key.
-
-= Is data sent to Google automatically? =
-No. Google Gemini is contacted when an authenticated user explicitly requests an AI operation.
-
-= Does the plugin track users? =
-No. ChameFlow AI does not include third-party analytics, advertising trackers, or telemetry.
-
-= Can students open every ChameFlow lesson? =
-No. Lessons are only shown to students who already have access to the course in Tutor LMS, because Tutor LMS itself controls that access. A student sees and opens lessons attached to content they are allowed to open.
-
-= Does it work with video lessons? =
-Yes. ChameFlow AI can associate interactive lessons with supported YouTube, Vimeo, and local video content when the relevant video URL is available.
-
-= Which LMS plugins does it integrate with? =
-Tutor LMS is supported today. Adapters for other learning plugins ship with the plugin but have not been verified yet, so they are not supported until they are tested.
-
-= Can I use it without an LMS? =
-Yes for teachers. With no LMS plugin active you can create, publish and edit lessons, and a logged-in student can open a lesson from the page or video it is attached to. There is no native course or enrolment layer yet: the plugin does not enrol students itself, so nothing delivers a lesson to a class list the way Tutor LMS does.
-
-== Source Code ==
-
-The plugin source is included in the distribution. Editable JavaScript source files are included under `assets/src/js/`, alongside the deployed interface files. No external build step is required to inspect the distributed source.
-
-== Bundled Libraries ==
-
-Font Awesome Free 6.7.2 is bundled locally under `assets/vendor/fontawesome/` with its license information. No external icon CDN is required.
+1. The teacher dashboard on a plain WordPress with no LMS installed: students, active students, lessons and the average score, with the courses that already have lessons below.
+2. The lesson editor: paste lesson text or drop a file, and the sections below are generated and stay editable.
+3. A student reading a lesson section: the generated content in plain bullets, not raw formatting.
+4. Exercise feedback: the chosen answer marked wrong, the correct answer named, and Continue to the next question.
+5. The result at the end of a set: score, percentage, XP earned, and how many answers were right and wrong.
+6. Plugin settings: the AI connection, the model and the lesson defaults, in the same design as the rest of the plugin.
+7. The student lesson on a published post: the same sections by link, without changing the theme.
+8. The teacher's view of student progress: lesson completion, exercise success rate, and every student on the roster including the ones not scored yet.
 
 == Changelog ==
+
+= 1.2.1 =
+* The first-run welcome notice can be dismissed for good. Skip and the close cross now record the choice on the teacher, so it stops coming back on the next screen and after a reload. It also no longer covers the AI Settings header, a page that already explains the same step.
+
+= 1.2.0 =
+* Fixed the lesson editor failing to open. If a lesson held a stored section whose name the editor did not recognise, the editor threw an error and stayed on Loading. It now ignores a section it does not recognise and opens the rest of the lesson. A teacher using this build's own screens cannot create such a section; the realistic way to hit it is a lesson written by another build of the plugin, or lesson data imported into the site.
+* Section rows the editor does not display, such as the facts list the generator stores for its own checks, are kept and accepted instead of being refused or dropped.
+* Lessons can be given to students on a site with no LMS plugin: a Share panel with a shortcode and a link, a signed-out learner who keeps their result on that device, and a panel on the teacher dashboard listing each learner with their exercises, average and XP.
+* The teacher dashboard counts students from the same list it displays, so the Total students card and the students table no longer show different numbers. The same applies to each subject card: section completion and exercise success rate now include signed-out learners, instead of reading 0% next to a table where those learners had completed exercises.
+* The lesson student count and the top students list only answer the lesson's own teacher or a site administrator, and the top students query now returns rows instead of always answering with an empty list.
+
+= 1.1.1 =
+* On a site with no LMS plugin, a teacher can now name their first course inside the New Lesson window and start writing lessons straight away, instead of being told to install a course plugin first.
+* A course created that way shows its own name on the teacher dashboard, instead of the title of an unrelated post that happens to share its number.
+* With exactly one course in the list, New Lesson now selects it automatically; before, the course stayed unselected and Create Lesson refused with a missing-course message.
+* Lesson cards show their section text without the raw markdown, and body text is left aligned.
+* The View Content button uses the plugin colour instead of orange.
+* The settings page no longer lists text to speech, which this build does not include.
+* Recent Results updates straight after an exercise attempt instead of keeping the state from before the attempt.
+* The Top Students panel lists every student on the roster, including students who have not been scored yet.
+* The dashboard, lesson editor and student screens fit a 390px phone width without the page scrolling sideways.
+
+= 1.1.0 =
+* Adds MasterStudy LMS, Masteriyo LMS and Academy LMS to the LMS integrations, so lessons follow course access on all three.
+* Tutor LMS 4.x enrolment is read from the tutor_enrolled post Tutor actually creates, instead of the user meta the older versions read. Students enrolled in Tutor now open their lessons.
+* Course completion rate on the teacher dashboard now counts every student on the roster, including those who have not started, so the number matches the students listed under it.
+* The course roster a teacher sees is merged through the LMS bridge, so students enrolled by the LMS appear beside those ChameFlow knows about.
+* Course categories now come from the taxonomy the active LMS actually registers, read from live installs, instead of a single assumed taxonomy.
 
 = 1.0.30 =
 * Lesson section cards now show the section content itself, instead of a View Results button that did nothing.

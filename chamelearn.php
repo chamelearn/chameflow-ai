@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ChameFlow AI
  * Description: Turn educational content into interactive lessons with AI-powered summaries, explanations, concepts, questions, and quizzes.
- * Version: 1.0.30
+ * Version: 1.2.1
  * Author: Mostafa Khalid
  * Author URI: https://chamelearn.online/
  * Plugin URI: https://chamelearn.online/chameflow-ai-free/
@@ -34,7 +34,7 @@ if (defined('CHAMELEARN_VERSION') || function_exists('chamelearn_process')) {
 define('CHAMELEARN_FILE', __FILE__);
 define('CHAMELEARN_PATH', plugin_dir_path(__FILE__));
 define('CHAMELEARN_URL', plugin_dir_url(__FILE__));
-define('CHAMELEARN_VERSION', '1.0.30');
+define('CHAMELEARN_VERSION', '1.2.1');
 
 /*
  * Free-first order: if this plugin is already loaded and another ChameLearn build is being
@@ -78,4 +78,5 @@ add_action('admin_init', function () {
     }
 }, 1);
 
+require_once CHAMELEARN_PATH . 'includes/standalone.php';
 require_once CHAMELEARN_PATH . 'includes/core.php';

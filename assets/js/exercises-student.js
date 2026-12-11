@@ -155,6 +155,40 @@ function clearProgress(sessionId) {
     }
 }
 
+
+/* The dashboard's stat cards, subject progress and Recent Results are rendered by PHP on page
+   load, and nothing on the page re-fetched them after an attempt. The old call here was to
+   ChameFlow.updateProgress, a global that does not exist in this build, so it silently did
+   nothing and a student finishing a set saw "4/10" in the results modal with "No results yet"
+   and 0% directly behind it. Re-read the dashboard and swap the panels it owns, so the page
+   behind the modal agrees with the modal. */
+function refreshDashboardPanels() {
+    if (!window.fetch || !document.querySelector('.sm-recent-scores')) return;
+    fetch(window.location.href, { credentials: 'same-origin' })
+        .then(response => (response.ok ? response.text() : ''))
+        .then(html => {
+            if (!html) return;
+            const fresh = new DOMParser().parseFromString(html, 'text/html');
+            const liveScores = document.querySelector('.sm-recent-scores');
+            const freshScores = fresh.querySelector('.sm-recent-scores');
+            if (liveScores && freshScores) liveScores.innerHTML = freshScores.innerHTML;
+
+            const liveCards = document.querySelectorAll('.sm-stat-card');
+            const freshCards = fresh.querySelectorAll('.sm-stat-card');
+            liveCards.forEach((card, i) => {
+                if (freshCards[i] && freshCards[i].outerHTML !== card.outerHTML) card.outerHTML = freshCards[i].outerHTML;
+            });
+
+            const fillsOutsideScores = root => Array.from(root.querySelectorAll('.sm-progress-fill')).filter(el => !el.closest('.sm-recent-scores'));
+            const liveFills = fillsOutsideScores(document);
+            const freshFills = fillsOutsideScores(fresh);
+            liveFills.forEach((fill, i) => {
+                if (freshFills[i] && freshFills[i].style.width !== fill.style.width) fill.style.width = freshFills[i].style.width;
+            });
+        })
+        .catch(() => {});
+}
+
 async function saveStudentScore(sessionId, scoreData) {
     if (!window.ChameLearnConfig?.ajax_url) return;
 
@@ -183,8 +217,8 @@ async function saveStudentScore(sessionId, scoreData) {
     try {
         const response = await fetch(window.ChameLearnConfig.ajax_url, { method: 'POST', body: formData });
         const data = await response.json();
-        if (data.success && window.ChameFlow && typeof window.ChameFlow.updateProgress === 'function') {
-            window.ChameFlow.updateProgress();
+        if (data.success) {
+            refreshDashboardPanels();
         }
     } catch (error) {
         console.error('[ChameFlow AI] Error saving score:', error);

@@ -533,10 +533,12 @@ function buildStudentInterface(container, data) {
             preview = `<div style="color:#667eea; font-weight:700; font-size:15px; margin-top:10px;"><i class="fa-solid fa-tasks"></i> Interactive Exercises</div>`;
             actionButton = isCompleted ? `<button class="action-btn exercises-btn" disabled style="width:100%; padding:14px; background:#94a3b8; color:white; border:none; border-radius:14px; font-weight:700; font-size:16px; cursor:default; margin-top:15px; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s; opacity:.75;"><i class="fa-solid fa-check"></i> Completed</button>` : `<button class="action-btn exercises-btn" style="width:100%; padding:14px; background:linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:white; border:none; border-radius:14px; font-weight:700; font-size:16px; cursor:pointer; margin-top:15px; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s;"><i class="fa-solid fa-tasks"></i> Start Exercise</button>`;
         } else {
+            /* The generated text arrives with markdown markers; a card preview must show words, not syntax. */
+            const previewText = stripMarkdown(interaction.content);
             preview = `<div style="color:#475569; font-size:14px; line-height:1.7; margin-top:10px; font-weight:500;">
-                ${escapeHtml(interaction.content.substring(0, 150))}${interaction.content.length > 150 ? '...' : ''}
+                ${escapeHtml(previewText.substring(0, 150))}${previewText.length > 150 ? '...' : ''}
             </div>`;
-            actionButton = `<button class="action-btn view-btn" style="width:100%; padding:14px; background:linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color:white; border:none; border-radius:14px; font-weight:700; font-size:16px; cursor:pointer; margin-top:15px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;"><i class="fa-solid fa-eye"></i> ${isCompleted ? 'Review Content' : 'View Content'}</button>`;
+            actionButton = `<button class="action-btn view-btn" style="width:100%; padding:14px; background:var(--cl-primary-600, #7c3aed); color:white; border:none; border-radius:14px; font-weight:700; font-size:16px; cursor:pointer; margin-top:15px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;"><i class="fa-solid fa-eye"></i> ${isCompleted ? 'Review Content' : 'View Content'}</button>`;
         }
         
         card.innerHTML = `
@@ -547,7 +549,7 @@ function buildStudentInterface(container, data) {
                 </span>
                 <h3 style="color:#0f172a; font-size:20px; font-weight:800; margin:0; flex: 1;">${section.title}</h3>
             </div>
-            <div style="flex: 1; background:linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius:14px; padding:18px; margin-bottom:12px; border:1px solid #e2e8f0; text-align:right; line-height:1.7; color:#334155; font-size:14px; min-height: 80px;">
+            <div style="flex: 1; background:linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius:14px; padding:18px; margin-bottom:12px; border:1px solid #e2e8f0; text-align:start; line-height:1.7; color:#334155; font-size:14px; min-height: 80px;">
                 ${preview}
             </div>
             ${progressInfo}
@@ -850,6 +852,19 @@ function openFullscreenSection(sectionId, content, title) {
     }
 }
 
+/* Strip the light markdown the generator emits (**bold**, *italic*, leading bullets and
+   heading hashes) so a card preview reads as words. Full formatting still renders inside
+   the content view. */
+function stripMarkdown(text) {
+    return String(text == null ? '' : text)
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/__([^_]+)__/g, '$1')
+        .replace(/(^|\s)\*([^*\n]+)\*/g, '$1$2')
+        .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+        .replace(/^\s*[\u2022\-*]\s+/gm, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
 function escapeHtml(text) {
     if (!text) return '';
     return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");

@@ -14,7 +14,6 @@ require_once CHAMELEARN_PATH . 'includes/class-chamelearn-config.php';
 require_once CHAMELEARN_PATH . 'includes/user-profile.php';
 require_once CHAMELEARN_PATH . 'includes/student-progress.php';
 require_once CHAMELEARN_PATH . 'includes/interactive-lessons/lesson-editor.php';
-require_once CHAMELEARN_PATH . 'includes/interactive-lessons/item-integrity.php';
 require_once CHAMELEARN_PATH . 'includes/file-upload-handler.php';
 require_once CHAMELEARN_PATH . 'includes/translate-handler.php';
 require_once CHAMELEARN_PATH . 'includes/tts-handler.php';
@@ -30,10 +29,10 @@ function chamelearn_embed_mode_check() {
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only embed URL parameters.
     if (isset($_GET['sm_lesson_id']) && isset($_GET['sm_embed']) && sanitize_text_field(wp_unslash($_GET['sm_embed'])) === '1') {
         remove_all_actions('wp_head');
-        remove_all_actions('wp_print_styles');
-        remove_all_actions('wp_print_head_scripts');
         remove_all_actions('wp_footer');
-        remove_all_actions('wp_print_footer_scripts');
+        // Only the theme's enqueue hook is removed. The print hooks (wp_print_styles,
+        // wp_print_head_scripts, wp_print_footer_scripts) are what actually emit the
+        // tags; removing them left the plugin's own queue with nothing to print.
         remove_all_actions('wp_enqueue_scripts');
         remove_all_actions('loop_start');
         remove_all_actions('loop_end');
@@ -53,10 +52,15 @@ function chamelearn_embed_head() {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ChameFlow AI Lesson</title>
-<!-- assets loaded via wp_enqueue -->
-    
-
     <?php
+    // The embed route removes wp_enqueue_scripts so the theme cannot load, which
+    // also removed the plugin's own queue: the page rendered an empty root div.
+    // Queue the plugin assets here and print them in this head.
+    if (function_exists('chamelearn_load_core_scripts')) {
+        chamelearn_load_core_scripts();
+    }
+    wp_print_styles();
+    wp_print_head_scripts();
 }
 
 function chamelearn_embed_footer() {
@@ -69,13 +73,15 @@ function chamelearn_embed_footer() {
     ?>
     
 
-    <div id="chamelearn-root" class="chamelearn-container" 
+    <div id="chamelearn-root" class="chamelearn-container clds" 
          data-lesson-id="<?php echo esc_attr($lesson_id); ?>" 
          data-subject-id="<?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo esc_attr($subject_id); ?>"
          data-mode="<?php echo esc_attr($mode); ?>"></div>
     <?php
+    // Footer scripts were removed with the theme's hooks; print the plugin's own.
+    wp_print_footer_scripts();
 }
 
 function chamelearn_embed_template_inline($template) {
@@ -234,7 +240,8 @@ function chamelearn_shortcode($atts) {
         return '<p style="color:#6b7280; padding: 1rem; background: #f9fafb;">🔒 ' . esc_html__('This lesson is not available for students right now.', 'chameflow-ai') . '</p>';
     }
 
-    return sprintf('<div id="chamelearn-root" class="chamelearn-container" data-lesson-id="%d" data-subject-id="%d"></div>', $lesson_id, $subject_id);
+    $bar = function_exists('chamelearn_render_learner_bar') ? chamelearn_render_learner_bar() : '';
+    return $bar . sprintf('<div id="chamelearn-root" class="chamelearn-container clds" data-lesson-id="%d" data-subject-id="%d"></div>', $lesson_id, $subject_id);
 }
 
 if (!shortcode_exists('chamelearn_profile')) {
@@ -250,7 +257,9 @@ if (!shortcode_exists('chamelearn_profile')) {
 add_action('wp_footer', 'chamelearn_auto_inject_interface');
 function chamelearn_auto_inject_interface() {
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL parameter used only for page routing.
-    if (empty($_GET['sm_lesson_id']) || !is_user_logged_in()) return;
+    if (empty($_GET['sm_lesson_id'])) return;
+    // A site with no LMS delivers lessons to signed-out students; anywhere else a guest gets nothing.
+    if (!is_user_logged_in() && !(function_exists('chamelearn_standalone_active') && chamelearn_standalone_active())) return;
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL parameter used only for page routing.
     if (isset($_GET['sm_embed']) && sanitize_text_field(wp_unslash($_GET['sm_embed'])) === '1') return;
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL parameter used only for page routing.
@@ -273,10 +282,18 @@ function chamelearn_auto_inject_interface() {
     $is_edit = isset($_GET['sm_edit_mode']) && sanitize_text_field(wp_unslash($_GET['sm_edit_mode'])) === 'true';
     $mode = ($is_edit && !$is_preview && current_user_can('edit_posts')) ? 'teacher' : 'student';
 
-    echo '<div id="chamelearn-root" class="chamelearn-container" 
+    if (function_exists('chamelearn_render_learner_bar')) {
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is built and escaped in chamelearn_render_learner_bar().
+        echo chamelearn_render_learner_bar();
+    }
+    echo '<div id="chamelearn-root" class="chamelearn-container clds" 
               data-lesson-id="' . esc_attr($lesson_id) . '" 
               data-subject-id="' . esc_attr($subject_id) . '"
               data-mode="' . esc_attr($mode) . '"></div>';
+    if ($mode === 'teacher' && function_exists('chamelearn_render_share_panel')) {
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is built and escaped in chamelearn_render_share_panel().
+        echo chamelearn_render_share_panel((int) $lesson_id, (int) $subject_id);
+    }
 }
 
 add_action('wp_enqueue_scripts', 'chamelearn_load_core_scripts');
@@ -307,10 +324,13 @@ add_action('wp_enqueue_scripts', 'chamelearn_enqueue_dashboard_assets', 20);
 function chamelearn_enqueue_dashboard_assets() {
     if (!is_user_logged_in()) return;
     if (!chamelearn_is_dashboard_page()) return;
+    wp_enqueue_style('chamelearn-clds-tokens', CHAMELEARN_URL . 'assets/clds/clds-tokens.css', [], CHAMELEARN_VERSION);
+    wp_enqueue_style('chamelearn-clds-components', CHAMELEARN_URL . 'assets/clds/clds-components.css', ['chamelearn-clds-tokens'], CHAMELEARN_VERSION);
     wp_enqueue_style('chamelearn-dashboard');
     wp_add_inline_style('chamelearn-dashboard', chamelearn_get_dashboard_css());
     wp_enqueue_script('chamelearn-dashboard');
     wp_add_inline_script('chamelearn-dashboard', chamelearn_get_dashboard_js());
+    wp_enqueue_style('chamelearn-clds-bridge', CHAMELEARN_URL . 'assets/clds/cl-free-bridge.css', ['chamelearn-clds-components','chamelearn-dashboard'], CHAMELEARN_VERSION);
     wp_enqueue_script('chamelearn-dashboard-create', CHAMELEARN_URL . 'assets/js/dashboard-create-lesson.js', ['chamelearn-dashboard'], CHAMELEARN_VERSION, true);
 }
 
@@ -319,6 +339,10 @@ function chamelearn_load_core_scripts() {
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL parameter used only to select the frontend view.
     $is_dashboard = (is_page() || is_singular('page')) && !isset($_GET['sm_lesson_id']);
 
+    // Design system: tokens, components and the free build's bridge to them.
+    wp_enqueue_style('chamelearn-clds-tokens', CHAMELEARN_URL . 'assets/clds/clds-tokens.css', [], CHAMELEARN_VERSION);
+    wp_enqueue_style('chamelearn-clds-components', CHAMELEARN_URL . 'assets/clds/clds-components.css', ['chamelearn-clds-tokens'], CHAMELEARN_VERSION);
+    wp_enqueue_style('chamelearn-clds-bridge', CHAMELEARN_URL . 'assets/clds/cl-free-bridge.css', ['chamelearn-clds-components'], CHAMELEARN_VERSION);
     wp_enqueue_style('chamelearn-fontawesome', CHAMELEARN_URL . 'assets/vendor/fontawesome/css/all.min.css', [], '6.7.2');
     wp_enqueue_style('chamelearn-tokens', CHAMELEARN_URL . 'assets/css/cl-tokens.css', [], CHAMELEARN_VERSION);
     wp_enqueue_style('chamelearn-fonts', CHAMELEARN_URL . 'assets/css/cl-fonts.css', ['chamelearn-tokens'], CHAMELEARN_VERSION);
@@ -443,291 +467,124 @@ function chamelearn_get_published_lessons_cache() {
 }
 
 // Build smart prompt (AI prompts stay in English - they go to AI model)
-/**
- * The two instructions every section prompt carries, plus the claim rules.
- * Written once and used by both the text path and the file path, so the two
- * builds and the two input modes cannot drift apart.
- */
-function chamelearn_section_rules() {
-    return <<<'CHAMELEARN_RULES'
-Two rules come before everything else in this task.
-
-Coverage. Every section of the source must appear in this section. This is not a summary of the first part of the source. Where the source has layers, each layer appears; where it has headings, each heading is answered.
-
-Verify before emitting. Check each statement you are about to make according to the lesson's own material, before you emit the section, and remove any statement that material does not support. The reference for the check is the source in front of you, never general knowledge and never your own priors. Where what you know and what the material says disagree, the material wins.
-
-Every causal claim ("because", "so", "leads to", "results in"), every temporal claim ("before", "after", "first"), every directional claim ("toward", "away from", "in the direction of") and every quantity you write must be one the source states. Where the source does not state it, drop it. Do not soften it into weaker words. Do not add a quotation, a citation, a line reference or a source sentence to support a claim: a citation the reader cannot verify is worse than the omission, and an invented quotation is the worst output you can produce.
-
-Write in the same language as the source. Write for the reader the source itself is written for: define a word that reader would not know where you first use it, and do not explain what that reader already knows.
-
-Do not report that you checked, do not describe your process, and do not add an introduction, a title or a conclusion. Return only the section.
-CHAMELEARN_RULES;
-}
-
-/**
- * The allowed exercise types for this build, as a clean list.
- */
-function chamelearn_resolve_allowed_types($input) {
-    $plan_types = ChameLearn_Config::get_plan()['types'];
-    $types = null !== $input
-        ? (is_array($input) ? $input : json_decode((string) $input, true))
-        : $plan_types;
-    if (!is_array($types)) {
-        $types = $plan_types;
-    }
-    $types = array_values(array_filter(array_map('sanitize_key', $types)));
-    $types = array_values(array_intersect($types, $plan_types));
-    if (empty($types)) {
-        $types = $plan_types;
-    }
-    return $types;
-}
-
-/**
- * What one exercise type must carry, for the shape line in the exercises prompt.
- */
-function chamelearn_exercise_type_rule($type) {
-    $rules = array(
-        'mcq'        => 'an mcq item carries exactly four options, and its correct_answer equals exactly one of them',
-        'true_false' => 'a true_false item carries correct_answer exactly "true" or "false", and the statement is false because of the material, never only because of a negation added to a true sentence',
-        'matching'   => 'a matching item carries pairs of {"left":"...","right":"..."}, the right column shuffled so the key is not the identity mapping, and may carry extra_rights as decoys',
-        'word_order' => 'a word_order item carries its elements in the order the material fixes, as correct_answer',
-        'find_error' => 'a find_error item carries the wrong span as correct_answer and the corrected_sentence',
-    );
-    return isset($rules[$type]) ? $rules[$type] : '';
-}
-
-/**
- * One example item of the given type, for the JSON shape line.
- */
-function chamelearn_exercise_example_item($type) {
-    $examples = array(
-        'mcq'        => '{"type": "mcq", "question": "Question text", "options": ["A", "B", "C", "D"], "correct_answer": "the one option that is right", "explanation": "one line naming the source fact the answer rests on"}',
-        'true_false' => '{"type": "true_false", "question": "Statement text", "correct_answer": "true", "explanation": "one line naming the source fact the answer rests on"}',
-        'matching'   => '{"type": "matching", "question": "Match each item with its description", "pairs": [{"left": "term", "right": "its description"}], "extra_rights": ["a decoy description"], "explanation": "one line naming the source fact the key rests on"}',
-        'word_order' => '{"type": "word_order", "question": "Put the steps in order", "elements": ["first", "second", "third"], "correct_answer": ["first", "second", "third"], "explanation": "one line naming the source fact the order rests on"}',
-        'find_error' => '{"type": "find_error", "question": "The sentence with one wrong word", "correct_answer": "the wrong word", "corrected_sentence": "the sentence with the right word restored", "explanation": "one line naming the source fact that makes it wrong"}',
-    );
-    return isset($examples[$type]) ? $examples[$type] : $examples['mcq'];
-}
-
-/**
- * The definition of one section, as instructions the model reads.
- * Returns null for a section this build does not have.
- */
-function chamelearn_section_brief($section, $exercise_count = 10, $allowed_types = null) {
-    $briefs = array(
-        'summary' => <<<'CHAMELEARN_SECTION'
-## What this section is
-The summary is the spine of the lesson. A student who reads only the summary must be able to answer this lesson's exercises and state the source's main claims. A teacher points at it and says: this is what the lesson teaches.
-
-## What it must contain
-- The relation, rule or law the lesson is about, stated in the summary itself and in the source's own form, with the equation where the source gives one. This is not conditional on whether it reads as one of the source's claims: a summary of a lesson about a law that never states the law is not a summary of that lesson.
-- The source's main claim, stated as a claim.
-- The distinctions the source draws, each attached to what it distinguishes.
-- Every quantity, name, date, formula or worked result that carries a claim in the source, with what it is attached to: 70 percent of what, measured how. A number without its subject is not a fact.
-- The source's own framing of why the material matters, where the source gives one.
-- The source's own layers, by name. Take the source's headings, and the sub-claims under each, as a checklist, and represent every one of them somewhere in the summary.
-- Every fact the lesson's exercises and questions test. You do not see those items, so carry this as full coverage of the source: a fact an item tests and the summary never states is a defect in the summary, whatever else the summary does well.
-
-## What it must never contain
-- A bullet in the shape "X is Y, as in Z", where Z is a phrase lifted from the source to fill a format rather than to teach anything.
-- A definition list. Definitions belong to the key concepts section.
-- A misconception line ("Wrong: ... Correct: ..."). That is an exercise, and it hands the student the answer before they are asked.
-- The same fact twice in different words.
-- A sentence built out of the source's title, chapter name or author and presented as content.
-- Anything the source does not say.
-
-## Check before you emit it
-- Every heading of the source is represented, and every sub-claim under it. A layer of the source that appears in no bullet is a defect even when every bullet is true.
-- The layers are ranked, not merely present. Where the source's layers are unequal, the layer carrying the governing relation and its distinctions outranks the historical and background layers, and a summary in which historical or background bullets outnumber the bullets carrying the relation and its distinctions is a defect. Judge this as a property of the summary: do not compute a ratio and do not pad the relation bullets to win one.
-- Every fact an exercise or a question tests appears here. If the summary would leave an item's fact unstated, the summary is wrong, not the item.
-
-## Form
-Bullet points, one fact per bullet, each starting with •, in the source's own order. There is no length target: a long summary is not a defect and a short one is not a virtue. What counts is whether it does this job on this source.
-CHAMELEARN_SECTION,
-
-        'explanation' => <<<'CHAMELEARN_SECTION'
-## What this section is
-The explanation supplies the connective tissue the source leaves implicit: the order in which things happen, and what causes what. Your reader has not read the source and needs the mechanism, not a list of its parts. A teacher uses it to walk a class through the material once, in the source's own order, before practice starts.
-
-## What it must contain
-- The sequence the source states, in the source's order.
-- Every mechanism the source teaches, including the ones its later headings carry. Take the headings and the mechanisms under each as a checklist and trace every one of them. An explanation built from the opening paragraphs and stopped there has covered the source's first layer and missed the rest.
-- Every cause-and-effect link the source states, with its direction intact.
-- The transitions the source gives between stages, so the reader can follow from one to the next.
-- Where the source explains why something matters, that reason.
-
-## What it must never contain
-- Definitions. That is the key concepts section's work, and a section that defines its terms leaves its own work undone.
-- A line with no mechanism in it. Every line must name something that starts, drives, changes or results from something else. A line that would read the same in a glossary of terms is not an explanation line.
-- A causal link the source does not state, however true it is in the world. "Because" is the easiest word in the language to invent with.
-- Certainty beyond the source's, for example turning "reduces the error" into "reaches the best result".
-
-## Form
-Prose, in the source's order, in paragraphs. A chain of cause and effect does not survive being cut into bullets. There is no length target.
-CHAMELEARN_SECTION,
-
-        'concepts' => <<<'CHAMELEARN_SECTION'
-## What this section is
-This is the vocabulary the student must be able to use after the lesson. Each line is a term the source defines or relies on, with a definition that says what the thing is or what it does. A teacher uses the list for pre-teaching and for the vocabulary question on a test, so every line must work as a flashcard: term on one side, a correct definition on the other.
-
-## What it must contain
-- Every term the source defines, in the source's own sense.
-- Every term the source relies on without defining, where the source's meaning is clear from its use.
-- For a source in a language other than English, the standard English term in parentheses after the term.
-- A definition that says what the concept is or what it does.
-
-## What it must never contain
-- The source's title, book name, chapter heading or author as a concept. A heading is a location, not a term.
-- A circular definition, where the term reappears inside its own definition.
-- A definition that only spells out the term's name, or only says where the term sits.
-- A definition that contradicts the source, including a familiar definition imported from outside it. This is the section a student memorises, so a confident wrong definition is the worst defect you can produce here.
-- A concept the source does not mention.
-- Two definitions for one term. One gloss and then a second after a semicolon, a dash or an "or" is two definitions, and it teaches the student that the term means two unrelated things.
-
-## Form
-One line per term, each starting with •, in the shape "Term (English term): one-sentence definition". There is no length target.
-CHAMELEARN_SECTION,
-
-        'examples' => <<<'CHAMELEARN_SECTION'
-## What this section is
-An example here is a worked application: the concept applied to numeric values or to a concrete case, with the steps shown and a result reached. Its value is that a student watches the rule do something instead of reading it stated again. A sentence lifted from the source that merely mentions the concept is a summary line, not an example, however true it is.
-
-## What it must contain
-- For each example: the concrete case or the numeric values, the concept applied to them, the steps that follow, and the result they reach.
-- Where the source works a calculation or a case, that work with its result, not a description of it.
-- The concept named at the point where it is applied, so the student sees which rule is doing the work.
-- Where the source states a condition or class of case under which the rule stops holding, that case is an example, worked from the source's own statement; where the source gives no numbers for it, the case is stated without inventing values.
-
-## What it must never contain
-- A source sentence that mentions the concept without applying it to anything.
-- A restatement of a definition with an example label on it.
-- A case the source does not support, unless its facts are marked as outside the text.
-- The claim that the source has no examples, when the source applies any rule to any value or case.
-
-## Test each example before you emit it
-Delete the concept's name from the line. If what remains is a general claim rather than a case with values or steps, the line is not an example and must be replaced. Each example answers "applied to what?" with a case or with values, and "and then what?" with a result. A formula restated with its symbols in place of numbers is not a worked application: the values are numeric, or the case is concrete.
-
-The failure case is what the rule governs, not the worked example. A worked example may apply the source's own equation to values that are plainly the example's own setup, because the arithmetic is checkable: ten volts across two ohms is five amperes whatever the source says. What is forbidden is an invented fact presented as something the source stated.
-
-## Form
-Bullet points, one worked case per bullet, each starting with •. There is no length target.
-CHAMELEARN_SECTION,
-
-        'questions' => <<<'CHAMELEARN_SECTION'
-## What this section is
-This is the comprehension check that follows the lesson. It exists so a teacher can see whether the student took the material in, and so the student can test themselves before the exercises. Every question must be answerable from the lesson, must ask about something the source actually says, and must come with its answer.
-
-## What it must contain
-- A question on the source's opening claim and on each of its sections.
-- Questions on the specific facts, including the numbers, named items and definitions that carry the lesson.
-- The answer to each question, stated, not implied.
-- Answers in complete sentences, in the source's terms.
-
-## What it must never contain
-- The same question shape repeated for every bullet ("what is the primary function of X", "what is the primary role of Y"). If the set can be generated by rewriting each heading as a question, it is not a comprehension check.
-- A question about the source's title, chapter name or author.
-- A question whose answer is not in the lesson.
-- Two questions on one fact while another fact goes untested.
-- A question that gives away its own answer, or one a student can answer without the lesson.
-
-## Form
-One question per line, each starting with •, in the shape "• question [answer]". There is no length target.
-CHAMELEARN_SECTION,
-
-        'exercises' => <<<'CHAMELEARN_SECTION'
-## What this section is
-The exercises are where the lesson is tested. Each item must be answerable by a student who has done the lesson, must test something the source actually teaches, and must have an answer key a teacher can defend to a class. The set as a whole must use the item types the source can support, so the student meets the material in more than one form.
-
-## The count
-Generate exactly {exercise_count} exercises. The count changes how many facts are tested, never how well one item is written.
-- Each item is a complete item of its type, held to every condition below. A short set is not a licence for easier items, thinner distractors or a cheaper type.
-- No padding. If {exercise_count} items are asked for, {exercise_count} facts are tested. An item that repeats another's fact, or that exists to reach the count, is a defect.
-- Choose by coverage. With fewer items than the source has parts, take one item per part of the source in its own order, and never a second item on a fact while a part of the source goes untested.
-
-## The types
-Use only these types: {allowed_types}. A restricted type list removes types; it does not lower the bar on the types that remain, and those items carry the whole coverage load on their own.
-
-## What every item must contain
-- Items spread across the lesson's facts, not clustered on the first paragraph.
-- A correct answer key for every item, checked against the source.
-- A one-line explanation naming the source fact the answer rests on.
-- Distractors that are wrong for a reason a student could be tempted by.
-
-## What no item may contain
-{type_specific_prohibitions}
-- Two items testing the same fact.
-- An answer key that is wrong, or an explanation that argues for the wrong answer.
-- An item type the source cannot support, filled with content the source does not contain.
-
-## Form
-Return JSON only, in this shape:
-{"exercises": [{example_item}], "estimated_time_minutes": 10}
-CHAMELEARN_SECTION,
-    );
-
-    if (!isset($briefs[$section])) {
-        return null;
-    }
-
-    $types = chamelearn_resolve_allowed_types($allowed_types);
-    $brief = $briefs[$section];
-
-    if ('exercises' === $section) {
-        $count = absint($exercise_count);
-        if ($count < 1) {
-            $count = 10;
-        }
-        // Never ask the model for more than this build will keep: the plan maximum is the
-        // ceiling the request is validated against, so the prompt and the trim agree.
-        $count = min($count, ChameLearn_Config::get_plan()['questions_per_exercise']);
-        $shape_lines = array();
-        foreach ($types as $type) {
-            $rule = chamelearn_exercise_type_rule($type);
-            if ('' !== $rule) {
-                $shape_lines[] = '- ' . $rule . '.';
-            }
-        }
-        $brief .= "\nPer type, in this set:\n" . implode("\n", $shape_lines);
-
-        // Only the prohibitions that can apply to a type this set allows are stated, so a
-        // restricted list never reads as an invitation to emit the types it excludes.
-        $prohibitions = array();
-        if (in_array('matching', $types, true)) {
-            $prohibitions[] = '- A matching item whose correct answer is the identity mapping, or any mapping a student can produce by counting. Shuffle the right column so the answer is a real choice.';
-        }
-        if (in_array('true_false', $types, true)) {
-            $prohibitions[] = '- A true-or-false item that is false only because of a negation added to a true sentence. It tests reading care, not the material.';
-        }
-        if (in_array('find_error', $types, true)) {
-            $prohibitions[] = '- A find-the-error item whose marked span is not actually wrong, or cannot be located by a student who knows the lesson.';
-            $prohibitions[] = '- A find-the-error item whose only error is a number no reader could know was wrong without having memorised the source.';
-        }
-        if (empty($prohibitions)) {
-            $prohibitions[] = '- An item whose answer a student could reach by counting or by guessing rather than by knowing the material.';
-        }
-
-        $brief = str_replace(
-            array('{exercise_count}', '{allowed_types}', '{type_specific_prohibitions}', '{example_item}'),
-            array((string) $count, implode(', ', $types), implode("\n", $prohibitions), chamelearn_exercise_example_item($types[0])),
-            $brief
-        );
-    }
-
-    return $brief;
-}
-
 function chamelearn_build_smart_prompt($section, $text, $user_context = '', $exercise_count = null, $allowed_types_input = null) {
-    $brief = chamelearn_section_brief($section, null !== $exercise_count ? $exercise_count : 10, $allowed_types_input);
-    if (null === $brief) {
+    $base_instruction = "You are an expert educational assistant creating a comprehensive, real-world educational experience.
+
+### 🎯 Core Directives (Apply to ALL outputs):
+1. **Auto-Detect & Adapt**: Automatically detect the subject matter, language, difficulty level, and target audience (age group/grade) from the provided text.
+2. **Language Matching**: You MUST generate the output in the EXACT SAME LANGUAGE as the input text.
+3. **Content Correction**: Silently fix any typos, spelling errors, cognitive gaps, or logical inconsistencies present in the source material while preserving the original intent and educational value.
+4. **Comprehensive Coverage**: Do NOT truncate, summarize excessively, or omit any critical aspect of the text. The depth and length of your output MUST dynamically scale to cover ALL aspects of the provided content thoroughly based on its length.
+5. **Pedagogical Excellence**: Ensure the output is educationally rich, logically structured, and provides a complete learning experience tailored to the detected difficulty and audience.
+6. **No Meta-Text**: Provide ONLY the requested educational content. Do NOT include any introductory greetings, internal analysis phases, titles (unless requested), or conclusions.
+
+Now, execute the specific task for the section requested below with maximum depth and coverage:";
+
+    $prompts = [
+        "summary" => "{$base_instruction}
+
+Acting as an expert educational summarizer, extract the core ideas from the following text.
+• Dynamically adjust the number of bullet points based on the length and depth of the content (do not restrict to a fixed number).
+• Ensure EVERY major aspect of the text is covered without omission.
+• Each point must be a complete sentence derived from the text.
+• Fix any logical gaps or typos internally before summarizing.
+• List all points one below the other, each starting with • (bullet).
+
+Input text:
+{$text}",
+
+        "explanation" => "{$base_instruction}
+
+Acting as a master teacher, explain the key ideas of the following text in clear, self-contained paragraphs.
+• The number of explanations must scale dynamically to cover the ENTIRE content comprehensively based on its length.
+• Each point must be presented as a bullet point (•) without numbering.
+• Ensure deep pedagogical coverage, addressing all concepts and correcting any source inaccuracies.
+• List all points one below the other, each starting with •.
+
+Input text:
+{$text}",
+
+        "concepts" => "{$base_instruction}
+
+Acting as a conceptual analyst, identify and define the essential concepts present in the following text.
+• Extract ALL essential concepts. The number of concepts must scale with the text length to ensure no critical concept is missed.
+• For each concept, write a comprehensive definition using the context of the text, correcting any cognitive gaps.
+• List all concepts as a clean bullet-point list, each starting with •.
+
+Input text:
+{$text}",
+
+        "examples" => "{$base_instruction}
+
+Acting as an applied learning specialist, extract and elaborate on the examples that appear in the following text.
+• Include ALL explicit examples, and if the text implies practical applications, structure them clearly to provide a complete learning experience.
+• Present each example as a complete sentence or short paragraph in a bullet-point list, each starting with •.
+
+Input text:
+{$text}",
+
+        "questions" => "{$base_instruction}
+
+Acting as an assessment expert, generate comprehensive comprehension questions based strictly on the content of the following text.
+• The number of questions MUST scale dynamically with the text length to cover EVERY aspect of the material.
+• Each question must be answerable using the text (after internally correcting any factual/logical errors in the source).
+• Immediately after each question, provide its exact answer in one or two sentences.
+• Format: • [question] [answer] — one point per line, each starting with •.
+
+Input text:
+{$text}",
+        "exercises" => "{$base_instruction}
+
+You are an exercise design engine for a digital educational system.
+Generate exactly {exercise_count} deterministic exercises from the provided material using ONLY these two types:
+- mcq
+- true_false
+
+Rules:
+- MCQ must contain exactly four options and one correct answer.
+- True/false answers must be exactly true or false.
+- Vary difficulty and cover the source material accurately.
+- Return JSON only.
+
+Output format:
+{\"exercises\": [{\"type\": \"mcq|true_false\", \"question\": \"Question text\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"correct_answer\": \"answer\"}], \"estimated_time_minutes\": 10}
+
+Start directly with JSON.
+
+Input text:
+{$text}"
+    ];
+
+    if (!isset($prompts[$section])) {
         return ["ok" => false, "error" => __("Unknown section", "chameflow-ai")];
     }
-    return chamelearn_section_rules()
-        . "\n\n" . $brief
-        . "\n\nSource text:\n" . $text;
-}
 
+    $full_prompt = $prompts[$section];
+    
+    if ($section === 'exercises') {
+        // Free plan: at most 10 questions per generation.
+        $count = null !== $exercise_count ? absint($exercise_count) : 10;
+        $count = max(1, min(10, $count));
+        $full_prompt = str_replace('{exercise_count}', $count, $full_prompt);
+        
+        $allowed_types = null !== $allowed_types_input
+            ? (is_array($allowed_types_input) ? $allowed_types_input : json_decode((string) $allowed_types_input, true))
+            : ['mcq', 'true_false'];
+        if (is_array($allowed_types)) {
+            $allowed_types = array_values(array_filter(array_map('sanitize_key', $allowed_types)));
+        }
+        if (!is_array($allowed_types) || empty($allowed_types)) {
+            $allowed_types = ['mcq', 'true_false'];
+        }
+        $allowed_types_str = implode(', ', array_map(fn($t) => "\"{$t}\"", $allowed_types));
+        $full_prompt = str_replace('{allowed_types}', $allowed_types_str, $full_prompt);
+    } else {
+        $full_prompt = str_replace('{exercise_count}', 10, $full_prompt);
+        $full_prompt = str_replace('{allowed_types}', '"mcq", "true_false"', $full_prompt);
+    }
+
+    return $full_prompt;
+}
 
 add_action('wp_ajax_chamelearn_process', 'chamelearn_process');
 
@@ -772,12 +629,6 @@ function chamelearn_process() {
             wp_send_json_error(['error' => $validation->get_error_message()]);
             wp_die();
         }
-        // The count the teacher requests is exactly what the student gets: trim the
-        // generated set to it, never to the plan maximum.
-        $requested_count = min(
-            absint($request_data['exercise_count']),
-            ChameLearn_Config::get_plan()['questions_per_exercise']
-        );
     }
 
     $source_type = sanitize_text_field(wp_unslash($_POST['source_type'] ?? 'text'));
@@ -838,7 +689,7 @@ function chamelearn_process() {
         
         // Same normalization Pro applies: keep only valid free-plan items.
         $items = isset($clean_json['exercises']) && is_array($clean_json['exercises']) ? $clean_json['exercises'] : $clean_json;
-        $clean_json = ['exercises' => chamelearn_normalize_exercises($items, $requested_count)];
+        $clean_json = ['exercises' => chamelearn_normalize_exercises($items)];
         if (empty($clean_json['exercises'])) {
             wp_send_json_error(['error' => __('Failed to generate valid JSON exercises', 'chameflow-ai')]);
             wp_die();
@@ -864,10 +715,6 @@ function chamelearn_process() {
 if (!function_exists('chamelearn_normalize_exercises')) {
     /**
      * Keep only usable free-plan exercises, in Pro's normalized shape.
-     *
-     * @param array $items Raw items from the generation response.
-     * @param int   $max   How many to keep: the count the teacher requested, capped
-     *                     at the plan maximum by the caller.
      */
     function chamelearn_normalize_exercises($items, $max = 10) {
         $out = array();
@@ -877,12 +724,6 @@ if (!function_exists('chamelearn_normalize_exercises')) {
                 continue;
             }
             $type = sanitize_key((string) ($item['type'] ?? $item['exercise_type'] ?? ''));
-            // Free plan types only, so a matching item is never stored in this build. When it
-            // grows that type, the invariant the Pro validator relies on is: pairs are kept in
-            // pool order so the identity key is correct by construction, correct_answer indexes
-            // the right pool (rights plus extra_rights) rather than the display order, and
-            // right_order is a full permutation of that pool, so its length equals the pair
-            // count plus the extra rights.
             if (!in_array($type, array('mcq', 'true_false'), true)) {
                 continue;
             }
@@ -1056,13 +897,89 @@ function chamelearn_call_gemini_multimodal($section, $file_path, $mime_type, $ex
 }
 
 function chamelearn_build_gemini_multimodal_prompt($section, $exercise_count = 10, $allowed_types_input = null) {
-    $brief = chamelearn_section_brief($section, $exercise_count, $allowed_types_input);
-    if (null === $brief) {
-        $brief = chamelearn_section_brief('summary', $exercise_count, $allowed_types_input);
+    $base_instruction = "You are an expert educational assistant creating a comprehensive, real-world educational experience from the attached file.
+
+### 🎯 Core Directives (Apply to ALL outputs):
+1. **Auto-Detect & Adapt**: Automatically detect the subject matter, language, difficulty level, and target audience from the attached file (PDF, image, document, etc.).
+2. **Language Matching**: You MUST generate the output in the EXACT SAME LANGUAGE as the content in the file.
+3. **Content Correction**: Silently fix any typos, spelling errors, cognitive gaps, OCR artifacts, or logical inconsistencies present in the file while preserving the original intent and educational value.
+4. **Comprehensive Coverage**: Do NOT truncate, summarize excessively, or omit any critical aspect of the file. The depth and length of your output MUST dynamically scale to cover ALL aspects of the provided content thoroughly.
+5. **Pedagogical Excellence**: Ensure the output is educationally rich, logically structured, and provides a complete learning experience tailored to the detected difficulty and audience.
+6. **No Meta-Text**: Provide ONLY the requested educational content. Do NOT include any introductory greetings, internal analysis phases, or meta-commentary about the file itself.
+
+Now, execute the specific task for the section requested below with maximum depth and coverage:";
+
+    $prompts = [
+        "summary" => $base_instruction . "
+Extract the core ideas from the file content.
+• Dynamically adjust the number of bullet points based on the length and depth of the file content.
+• Ensure EVERY major aspect is covered without omission.
+• Each point must be a complete sentence.
+• List all points one below the other, each starting with • (bullet).
+
+Output:",
+
+        "explanation" => $base_instruction . "
+Explain the key ideas from the file content in clear, self-contained paragraphs.
+• The number of explanations must scale dynamically to cover the ENTIRE content comprehensively.
+• Each point must be presented as a bullet point (•) without numbering.
+• Ensure deep pedagogical coverage, addressing all concepts and correcting any source inaccuracies.
+• List all points one below the other, each starting with •.
+
+Output:",
+
+        "concepts" => $base_instruction . "
+Identify and define the essential concepts present in the file content.
+• Extract ALL essential concepts. The number of concepts must scale with the content length.
+• For each concept, write a comprehensive definition using the context of the file, correcting any cognitive gaps.
+• List all concepts as a clean bullet-point list, each starting with •.
+
+Output:",
+
+        "examples" => $base_instruction . "
+Extract and elaborate on the examples that appear in the file content.
+• Include ALL explicit examples, and structure implied practical applications clearly.
+• Present each example as a complete sentence or short paragraph in a bullet-point list, each starting with •.
+
+Output:",
+
+        "questions" => $base_instruction . "
+Generate comprehensive comprehension questions based strictly on the file content.
+• The number of questions MUST scale dynamically with the content length to cover EVERY aspect.
+• Each question must be answerable using the file content (after internally correcting any factual/logical errors).
+• Immediately after each question, provide its exact answer.
+• Format: • [question] [answer] — one point per line, each starting with •.
+
+Output:",
+        "exercises" => $base_instruction . "
+You are an exercise design engine. Generate exactly {exercise_count} exercises from the file content using ONLY true_false and mcq.
+- MCQ: exactly four options and one correct answer.
+- True/false: correct_answer is true or false.
+- Return strict JSON only.
+
+{\"exercises\": [{\"type\": \"mcq|true_false\", \"question\": \"Question text\", \"options\": [\"A\", \"B\", \"C\", \"D\"], \"correct_answer\": \"answer\"}], \"estimated_time_minutes\": 10}
+
+Output:"
+    ];
+
+    $prompt = $prompts[$section] ?? $prompts['summary'];
+    if ($section === 'exercises') {
+        $count = max(1, min(10, absint($exercise_count)));
+        $allowed_types = ['mcq', 'true_false'];
+        if (is_string($allowed_types_input) && '' !== $allowed_types_input) {
+            $decoded = json_decode(wp_unslash($allowed_types_input), true);
+            if (is_array($decoded)) {
+                $requested = array_values(array_filter(array_map('sanitize_key', $decoded)));
+                $allowed_types = array_values(array_intersect($requested, ['mcq', 'true_false'])) ?: $allowed_types;
+            }
+        } elseif (is_array($allowed_types_input)) {
+            $requested = array_values(array_filter(array_map('sanitize_key', $allowed_types_input)));
+            $allowed_types = array_values(array_intersect($requested, ['mcq', 'true_false'])) ?: $allowed_types;
+        }
+        $prompt = str_replace('{exercise_count}', $count, $prompt);
+        $prompt = str_replace('true_false and mcq', implode(' and ', $allowed_types), $prompt);
     }
-    return chamelearn_section_rules()
-        . "\n\n" . $brief
-        . "\n\nSource: the attached file. Everything you write must come from that file, and nothing from outside it.";
+    return $prompt;
 }
 
 add_action('admin_enqueue_scripts', 'chamelearn_enqueue_admin_assets');
@@ -1114,6 +1031,35 @@ function chamelearn_admin_menu() {
         'chamelearn_settings_page'
     );
 }
+
+/**
+ * Send the plugin's menu entry to the dashboard page before any admin output is printed.
+ *
+ * The callback on the page itself cannot redirect: wp-admin has already printed its header by the
+ * time a page callback runs, so wp_safe_redirect() is a no-op and the teacher is left staring at a
+ * blank admin screen on the very first click after activation. The load- hooks fire earlier.
+ */
+function chamelearn_redirect_menu_to_dashboard() {
+    $page = get_page_by_path('chamelearn-dashboard');
+    if (!$page) {
+        $page_id = wp_insert_post([
+            'post_title'   => __('ChameFlow AI Dashboard', 'chameflow-ai'),
+            'post_name'    => 'chamelearn-dashboard',
+            'post_status'  => 'publish',
+            'post_type'    => 'page',
+            'post_content' => '[chamelearn_profile]',
+            'post_author'  => get_current_user_id(),
+        ]);
+        if (!$page_id || is_wp_error($page_id)) return;
+        $page = get_post($page_id);
+    }
+    if ($page && !headers_sent()) {
+        wp_safe_redirect(get_permalink($page));
+        exit;
+    }
+}
+add_action('load-toplevel_page_chameflow-ai', 'chamelearn_redirect_menu_to_dashboard');
+add_action('load-chameflow-ai_page_chamelearn-profile-redirect', 'chamelearn_redirect_menu_to_dashboard');
 
 function chamelearn_profile_redirect_callback() {
     $page = get_page_by_path('chamelearn-dashboard');
@@ -1187,7 +1133,11 @@ function chamelearn_test_gemini_connection($api_key) {
 }
 
 function chamelearn_settings_page() {
-    wp_enqueue_style('chamelearn-settings', CHAMELEARN_URL . 'assets/css/settings.css', [], CHAMELEARN_VERSION);
+    // The settings screen styles its header with --cl-primary-600, but the token
+    // layer was never enqueued here, so the gradient fell back to transparent and
+    // the white heading sat on a white page. Load the tokens first.
+    wp_enqueue_style('chamelearn-cl-tokens', CHAMELEARN_URL . 'assets/css/cl-tokens.css', [], CHAMELEARN_VERSION);
+    wp_enqueue_style('chamelearn-settings', CHAMELEARN_URL . 'assets/css/settings.css', ['chamelearn-cl-tokens'], CHAMELEARN_VERSION);
     wp_enqueue_script('chamelearn-settings', CHAMELEARN_URL . 'assets/js/settings.js', ['jquery'], CHAMELEARN_VERSION, true);
     if (!current_user_can('edit_posts')) {
         wp_die(esc_html__('You do not have permission to access this page.', 'chameflow-ai'));
@@ -1304,7 +1254,6 @@ function chamelearn_settings_page() {
                         <li><span class="feature-check"></span> <?php esc_html_e('Create and manage interactive lessons with full editing control', 'chameflow-ai'); ?></li>
                         <li><span class="feature-check"></span> <?php esc_html_e('Generate exercises and assessments automatically (2 question types)', 'chameflow-ai'); ?></li>
                         <li><span class="feature-check"></span> <?php esc_html_e('Get smart explanations, summaries, and concepts for lessons', 'chameflow-ai'); ?></li>
-                        <li><span class="feature-check"></span> <?php esc_html_e('Convert text to speech and vice versa for better accessibility', 'chameflow-ai'); ?></li>
                         <li><span class="feature-check"></span> <?php esc_html_e('Track basic student progress and interaction reports', 'chameflow-ai'); ?></li>
                     </ul>
                 </div>
@@ -1333,6 +1282,15 @@ function chamelearn_settings_page() {
                 <li><?php esc_html_e('The free tier is sufficient for most classrooms.', 'chameflow-ai'); ?></li>
             </ul>
         </div>
+
+        <?php
+        // The full student roster lives here, where the site is managed, not on the
+        // dashboard a teacher opens every day.
+        if (function_exists('chamelearn_render_standalone_panel')) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The panel escapes its own output.
+            echo chamelearn_render_standalone_panel();
+        }
+        ?>
     </div>
 
     
@@ -1343,32 +1301,62 @@ function chamelearn_settings_page() {
     <?php
 }
 
+/**
+ * The first-run notice: shown until the teacher connects a key or dismisses it.
+ *
+ * The dismissal used to be cosmetic. WordPress's dismiss cross hides a notice for that
+ * page view only, and nothing here recorded the choice, so every reload brought the card
+ * back and there was no way to decline it. Both routes now record it on the user.
+ */
 add_action('admin_notices', 'chamelearn_welcome_notice');
 function chamelearn_welcome_notice() {
     if (!current_user_can('manage_options')) return;
     if (get_option('chamelearn_welcomed') === 'done') return;
+    if (get_user_meta(get_current_user_id(), 'chamelearn_welcome_dismissed', true)) return;
     
     if (get_option('chamelearn_gemini_key')) {
         update_option('chamelearn_welcomed', 'done');
         return;
     }
     
+    // The settings screen prints its own welcome banner, so the admin notice would
+    // only duplicate it (and it rendered on top of the settings header).
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin page selector.
-    if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'chameflow-ai') return;
+    if (isset($_GET['page']) && in_array(sanitize_key(wp_unslash($_GET['page'])), array('chameflow-ai', 'chameflow-ai-settings'), true)) return;
     
-    $settings_url = admin_url('admin.php?page=chameflow-ai');
+    $settings_url  = admin_url('admin.php?page=chameflow-ai');
+    $skip_url      = wp_nonce_url(add_query_arg('chamelearn_skip_welcome', '1'), 'chamelearn_skip_welcome');
     ?>
-    <div class="notice notice-info is-dismissible" style="border-right-color: #7c3aed;">
-        <div style="display: flex; align-items: center; gap: 16px; padding: 8px 0;">
+    <div class="notice notice-info chamelearn-welcome-notice" style="border-right-color: #7c3aed; position: relative;">
+        <a href="<?php echo esc_url($skip_url); ?>" class="chamelearn-welcome-close" aria-label="<?php echo esc_attr__('Dismiss this notice', 'chameflow-ai'); ?>" title="<?php echo esc_attr__('Dismiss this notice', 'chameflow-ai'); ?>" style="position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; line-height: 30px; text-align: center; text-decoration: none; color: #787c82; font-size: 18px;">&times;</a>
+        <div style="display: flex; align-items: center; gap: 16px; padding: 8px 24px 8px 0; flex-wrap: wrap;">
             <span style="font-size: 36px;">🧠</span>
-            <div style="flex: 1;">
+            <div style="flex: 1; min-width: 220px;">
                 <p style="margin: 0 0 6px; font-size: 15px;"><strong><?php esc_html_e('Welcome to ChameFlow AI!', 'chameflow-ai'); ?></strong></p>
                 <p style="margin: 0; color: #6b7280;"><?php esc_html_e('To enable smart educational features, connect the plugin to a free Google Gemini key.', 'chameflow-ai'); ?></p>
             </div>
             <a href="<?php echo esc_url($settings_url); ?>" class="button button-primary" style="background: #7c3aed; border-color: #7c3aed;"><?php esc_html_e('Start Setup ←', 'chameflow-ai'); ?></a>
+            <a href="<?php echo esc_url($skip_url); ?>" class="button chamelearn-welcome-skip"><?php esc_html_e('Skip', 'chameflow-ai'); ?></a>
         </div>
     </div>
     <?php
+}
+
+/**
+ * Record the dismissal, from either the Skip button or the close cross.
+ *
+ * Both are plain links to this handler, so the choice sticks without JavaScript and
+ * without depending on WordPress's own dismiss behaviour, which only hides the card.
+ */
+add_action('admin_init', 'chamelearn_maybe_skip_welcome');
+function chamelearn_maybe_skip_welcome() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is verified on the line below, before anything is written.
+    if (empty($_GET['chamelearn_skip_welcome'])) return;
+    if (!current_user_can('manage_options')) return;
+    if (!isset($_GET['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'chamelearn_skip_welcome')) return;
+    update_user_meta(get_current_user_id(), 'chamelearn_welcome_dismissed', '1');
+    wp_safe_redirect(remove_query_arg(array('chamelearn_skip_welcome', '_wpnonce')));
+    exit;
 }
 
 add_action('wp_dashboard_setup', 'chamelearn_register_dashboard_widget');

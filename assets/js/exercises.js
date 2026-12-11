@@ -574,9 +574,6 @@ function openEditableInterface(items, fullText, settings = {}) {
                                         <label>Correct Answer</label>
                                         <input type="text" class="cl-answer-text" value="${escapeHtml(q.correct_answer || '')}">
                                     </div>
-                                    ${q.type === 'mcq' ? `<div class="cl-form-group"><label>Answer Options</label>
-                                        ${[0,1,2,3].map(function (i) { return `<input type="text" class="cl-option-input" value="${escapeHtml((q.options && q.options[i]) || '')}" placeholder="Option ${i + 1}">`; }).join('')}
-                                    </div>` : ''}
                                 </div>
                             </div>`).join('')}
                     </div>
@@ -621,9 +618,6 @@ function openEditableInterface(items, fullText, settings = {}) {
                 <div class="cl-form-group"><label>Question Type</label><select class="cl-question-type"><option value="mcq">Multiple Choice</option><option value="true_false">True/False</option></select></div>
                 <div class="cl-form-group"><label>Question</label><textarea class="cl-question-text" rows="2"></textarea></div>
                 <div class="cl-form-group"><label>Correct Answer</label><input type="text" class="cl-answer-text"></div>
-                <div class="cl-form-group"><label>Answer Options</label>
-                    ${[0,1,2,3].map(function (i) { return `<input type="text" class="cl-option-input" placeholder="Option ${i + 1}">`; }).join('')}
-                </div>
             </div>`;
         container.appendChild(div);
         bindRemove(div.querySelector('.remove-question'));
@@ -799,10 +793,6 @@ function renderInteractiveInterface(modal, items, fullText, settings = {}) {
 
         const choicesEl = questionsEl.querySelector('#ex-choices');
         const feedbackEl = questionsEl.querySelector('#ex-feedback');
-        // The free build grades in the browser: the stored item arrives from
-        // chamelearn_load_interactions with correct_answer in it, and the comparison runs
-        // here. ChameLearn Pro grades on the server and its student payload carries no key.
-        // That is a product difference between the two builds, not an oversight in this one.
         const handleAnswer = (selected, isCorrect) => {
             if (userAnswers[idx] !== null) return;
             userAnswers[idx] = { selected, correct: isCorrect, correctAnswer: q.correct_answer };
@@ -900,8 +890,6 @@ function showModalSummary(modal, items, settings = {}) {
 // ================================================
 window.ChameLearnExercises = {
     openSetup,
-    openInterfaceFromState,
-    openEditableInterface,
     getModal: () => exercisesModal,
     setFileReference: (ref) => { currentFileReference = ref; },
     getFileReference: () => currentFileReference || window.ChameFlow?.state?.fileReference,

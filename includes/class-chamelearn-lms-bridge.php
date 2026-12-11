@@ -1255,15 +1255,35 @@ if (!class_exists('ChameLearn_NativeWP_Adapter')) {
         }
         
         public function get_course_details(int $course_id): ?array {
+            // Courses on a site with no LMS are rows in the subjects table, and their ids live in a
+            // different sequence from post ids. Ask the subjects table first so a course called
+            // Biology is never reported under the title of an unrelated post that happens to share
+            // its number.
+            global $wpdb;
+            $table = chamelearn_bridge_table('subjects');
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
+                $row = $wpdb->get_row($wpdb->prepare("SELECT id, name FROM {$table} WHERE id = %d", $course_id), ARRAY_A);
+                if ($row) {
+                    return [
+                        'id' => (int)$row['id'],
+                        'title' => $row['name'],
+                        'thumbnail' => '',
+                        'permalink' => '',
+                        'author_id' => 0
+                    ];
+                }
+            }
             $post = get_post($course_id);
-            if (!$post) return null;
-            return [
-                'id' => $post->ID, 
-                'title' => $post->post_title, 
-                'thumbnail' => get_the_post_thumbnail_url($post->ID, 'medium') ?: '', 
-                'permalink' => get_permalink($post->ID), 
-                'author_id' => (int)$post->post_author
-            ];
+            if ($post) {
+                return [
+                    'id' => $post->ID, 
+                    'title' => $post->post_title, 
+                    'thumbnail' => get_the_post_thumbnail_url($post->ID, 'medium') ?: '', 
+                    'permalink' => get_permalink($post->ID), 
+                    'author_id' => (int)$post->post_author
+                ];
+            }
+            return null;
         }
         
         public function is_user_enrolled(int $user_id, int $course_id): bool { 
@@ -1689,11 +1709,51 @@ if (!function_exists('chamelearn_bridge_ajax_get_courses')) {
         }
         wp_send_json_success([
             'courses' => ChameLearn_LMS_Bridge::get_all_courses(), 
-            'active_lms' => ChameLearn_LMS_Bridge::get_active_lms_name()
+            'active_lms' => ChameLearn_LMS_Bridge::get_active_lms_name(),
+            'can_create_native' => (ChameLearn_LMS_Bridge::get_adapter() instanceof ChameLearn_NativeWP_Adapter)
         ]);
     }
     add_action('wp_ajax_chamelearn_bridge_get_courses', 'chamelearn_bridge_ajax_get_courses');
 }
+if (!function_exists('chamelearn_bridge_ajax_create_native_subject')) {
+    /**
+     * Create a course in the plugin's own subjects table. Only reachable when no LMS is
+     * active: with an LMS present the course list belongs to the LMS and this refuses.
+     */
+    function chamelearn_bridge_ajax_create_native_subject() {
+        check_ajax_referer('chamelearn_nonce', 'nonce');
+        if (!is_user_logged_in() || !current_user_can('edit_posts')) {
+            wp_send_json_error(['message' => __('You must be logged in.', 'chameflow-ai')]);
+        }
+        if (!(ChameLearn_LMS_Bridge::get_adapter() instanceof ChameLearn_NativeWP_Adapter)) {
+            wp_send_json_error(['message' => __('Courses are managed by your LMS.', 'chameflow-ai')]);
+        }
+        $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
+        $name = trim($name);
+        if ($name === '') {
+            wp_send_json_error(['message' => __('Enter a course name.', 'chameflow-ai')]);
+        }
+        if (function_exists('mb_strlen') && mb_strlen($name) > 100) {
+            $name = mb_substr($name, 0, 100);
+        } elseif (strlen($name) > 100) {
+            $name = substr($name, 0, 100);
+        }
+        global $wpdb;
+        $table = chamelearn_bridge_table('subjects');
+        $existing = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE name = %s", $name));
+        if ($existing) {
+            wp_send_json_success(['id' => (int)$existing, 'name' => $name, 'existing' => true]);
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
+        $inserted = $wpdb->insert($table, ['name' => $name]);
+        if (!$inserted) {
+            wp_send_json_error(['message' => __('Could not create the course.', 'chameflow-ai')]);
+        }
+        wp_send_json_success(['id' => (int)$wpdb->insert_id, 'name' => $name, 'existing' => false]);
+    }
+    add_action('wp_ajax_chamelearn_create_native_subject', 'chamelearn_bridge_ajax_create_native_subject');
+}
+
 
 if (!function_exists('chamelearn_bridge_ajax_get_course_students')) {
     function chamelearn_bridge_ajax_get_course_students() {
@@ -1966,6 +2026,25 @@ if (!class_exists('ChameLearn_LMS_Access')) {
             $course_id = self::course_for_subject($subject_id);
             if ($course_id <= 0) return true;            // no course attached: open to any logged-in user
             return ChameLearn_LMS_Bridge::is_user_enrolled($user_id, $course_id);
+        }
+
+        /**
+         * True when this user is the teacher who owns a lesson (or a site admin).
+         * The lesson editor has always used this rule (teacher_id match, or manage_options);
+         * the reading endpoints that expose student rows now use the same one instead of
+         * accepting any user who can edit posts.
+         */
+        public static function user_teaches_lesson(int $user_id, int $lesson_id): bool {
+            if (!$user_id) return false;
+            if (user_can($user_id, 'manage_options')) return true;
+            if (!user_can($user_id, 'edit_posts')) return false;
+            if ($lesson_id <= 0) return false;
+            global $wpdb;
+            $table = chamelearn_bridge_table('lessons');
+            $owner = (int)$wpdb->get_var($wpdb->prepare("SELECT teacher_id FROM {$table} WHERE id = %d", $lesson_id));
+            // A lesson row with no recorded owner keeps the older behaviour rather than locking its teacher out.
+            if ($owner <= 0) return true;
+            return $owner === $user_id;
         }
 
         public static function user_can_access_lesson(int $user_id, int $lesson_id): bool {

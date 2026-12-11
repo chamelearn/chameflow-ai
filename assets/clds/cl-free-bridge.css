@@ -1,0 +1,497 @@
+/* ChameFlow AI - free build bridge onto the design system.
+   The free build's own class names stay; this file paints them with the
+   same tokens and component shapes the Pro build uses (assets/clds/clds-*.css).
+   Scoped under .clds, so nothing leaks into the theme. */
+
+/* ---- typography ---- */
+.clds.chamelearn-dashboard.clds,
+.clds.clds .sm-section,
+.clds.clds .sm-stat-card,
+.clds.clds .sm-detail,
+.clds.clds .sm-input,
+.clds.clds .chamelearn-btn{font-family:var(--clds-font)}
+
+/* ---- page header ---- */
+.clds.clds .chamelearn-dashboard-header{margin-block-end:var(--clds-gap)}
+.clds.clds .chamelearn-dashboard-header h1,
+.clds.clds .chamelearn-dashboard-header h2{font-size:var(--clds-fs-xxl);font-weight:var(--clds-fw-display);line-height:1.12;letter-spacing:-.01em;color:var(--clds-ink);margin:0}
+.clds.clds .chamelearn-dashboard-header p{color:var(--clds-ink-3);font-size:var(--clds-fs-sm);margin:6px 0 0}
+
+/* ---- cards ---- */
+.clds.clds .sm-stat-card,
+.clds.clds .sm-section,
+.clds.clds .sm-detail{
+  background:var(--clds-surface);
+  border:var(--clds-border) solid var(--clds-line);
+  border-radius:var(--clds-r-lg);
+  padding:var(--clds-pad-card);
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line);
+}
+
+/* stat card: icon tile, number, label */
+.clds.clds .sm-stat{display:grid;gap:var(--clds-s4);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+/* On a phone the 200px minimum above is wider than the card, so every stat took a line of its own
+   and the student card grew three times taller than its neighbours. */
+@media (max-width:480px){.clds.clds .sm-stat{grid-template-columns:minmax(0,1fr);gap:2px}}
+.clds.clds .sm-stat-card{display:flex;align-items:center;gap:var(--clds-s4);padding:var(--clds-s4)}
+.clds.clds .sm-stat-icon{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:44px;height:44px;border-radius:var(--clds-r-sm);
+  font-size:var(--clds-fs-lg);color:#fff;
+  background:var(--clds-violet);box-shadow:0 3px 0 var(--clds-violet-edge);
+}
+.clds.clds[data-intensity="quiet"] .sm-stat-icon{width:36px;height:36px;font-size:var(--clds-fs-sm);box-shadow:0 2px 0 var(--clds-violet-edge)}
+.clds.clds .sm-stat-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.clds.clds .sm-stat-number{font-size:var(--clds-fs-xl);font-weight:var(--clds-fw-display);line-height:1.1;color:var(--clds-ink);letter-spacing:-.01em}
+.clds.clds .sm-stat-label,
+.clds.clds .sm-stat-info .sm-stat-label{font-size:var(--clds-fs-xs);font-weight:var(--clds-fw-display);letter-spacing:.8px;text-transform:uppercase;color:var(--clds-ink-3)}
+
+/* section headings */
+.clds.clds .sm-section > h2,
+.clds.clds .sm-section > h3,
+.clds.clds .sm-section-title{font-size:var(--clds-fs-lg);font-weight:var(--clds-fw-display);color:var(--clds-ink);margin:0 0 var(--clds-s3)}
+
+/* detail rows */
+.clds.clds .sm-detail{display:flex;justify-content:space-between;gap:var(--clds-s3);padding:var(--clds-pad-row);box-shadow:0 2px 0 var(--clds-line)}
+.clds.clds .sm-detail-label{color:var(--clds-ink-3);font-size:var(--clds-fs-sm)}
+.clds.clds .sm-detail-value{color:var(--clds-ink);font-weight:var(--clds-fw-strong);font-size:var(--clds-fs-sm)}
+
+/* ---- buttons ---- */
+.clds.clds .chamelearn-btn,
+.clds.clds .sm-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--clds-s2);
+  cursor:pointer;font:inherit;font-size:var(--clds-btn-fs);font-weight:var(--clds-fw-strong);
+  letter-spacing:var(--clds-btn-track);text-transform:uppercase;text-decoration:none;line-height:1.2;
+  padding:var(--clds-btn-pad);border:0;border-radius:var(--clds-r-md);
+  background:var(--clds-violet);color:#fff;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge);
+  transition:transform .08s var(--clds-ease),box-shadow .08s var(--clds-ease),filter .1s;
+}
+.clds.clds .chamelearn-btn:hover,.clds.clds .sm-btn:hover{filter:brightness(1.06)}
+.clds.clds .chamelearn-btn:active,.clds.clds .sm-btn:active{transform:translateY(var(--clds-edge));box-shadow:0 0 0 var(--clds-violet-edge)}
+.clds.clds[data-intensity="quiet"] .chamelearn-btn,
+.clds.clds[data-intensity="quiet"] .sm-btn{transition:filter .1s var(--clds-ease)}
+.clds.clds[data-intensity="quiet"] .chamelearn-btn:active,
+.clds.clds[data-intensity="quiet"] .sm-btn:active{transform:none;box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge)}
+.clds.clds .chamelearn-btn-secondary,
+.clds.clds .chamelearn-btn-ghost,
+.clds.clds .sm-btn-secondary{
+  background:var(--clds-surface);color:var(--clds-violet-edge);
+  border:var(--clds-border) solid var(--clds-line-strong);
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line-strong);
+}
+.clds.clds .chamelearn-btn-secondary:active,
+.clds.clds .chamelearn-btn-ghost:active,
+.clds.clds .sm-btn-secondary:active{box-shadow:0 0 0 var(--clds-line-strong)}
+.clds.clds .chamelearn-btn-full{display:flex;width:100%}
+.clds.clds .chamelearn-btn[disabled],.clds.clds .chamelearn-btn[aria-disabled="true"]{
+  background:var(--clds-line);color:var(--clds-ink-2);
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line-strong);cursor:not-allowed;filter:none;transform:none;
+}
+
+/* icon button: square, edge, no uppercase */
+.clds.clds .sm-icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:var(--clds-r-md);cursor:pointer;
+  background:var(--clds-violet);color:#fff;border:0;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge);
+  text-transform:none;letter-spacing:0;
+}
+.clds.clds .sm-icon-btn:active{transform:translateY(var(--clds-edge));box-shadow:0 0 0 var(--clds-violet-edge)}
+
+/* ---- inputs ---- */
+.clds.clds .sm-input,
+.clds.clds .sm-form-group input,
+.clds.clds .sm-form-group select,
+.clds.clds .sm-form-group textarea{
+  font:inherit;font-size:var(--clds-fs-sm);color:var(--clds-ink);
+  background:var(--clds-surface);
+  border:var(--clds-border) solid var(--clds-line-strong);
+  border-radius:var(--clds-r-md);
+  padding:10px 14px;width:100%;box-shadow:0 2px 0 var(--clds-line);
+}
+.clds.clds .sm-input:focus,
+.clds.clds .sm-form-group input:focus,
+.clds.clds .sm-form-group select:focus,
+.clds.clds .sm-form-group textarea:focus{outline:0;border-color:var(--clds-violet);box-shadow:0 0 0 3px var(--clds-violet-tint),0 2px 0 var(--clds-violet-tint-edge)}
+.clds.clds .sm-form-group{display:flex;flex-direction:column;gap:6px;margin-block-end:var(--clds-s3)}
+.clds.clds .sm-form-group label{font-size:var(--clds-fs-xs);font-weight:var(--clds-fw-display);letter-spacing:.6px;text-transform:uppercase;color:var(--clds-ink-3)}
+
+/* ---- progress ---- */
+.clds.clds .sm-progress-bar{position:relative;height:var(--clds-progress-h);border-radius:99px;background:var(--clds-track);overflow:hidden;border:0}
+.clds.clds .sm-progress-fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px;background:var(--clds-violet);transition:width .4s var(--clds-ease)}
+.clds.clds .sm-progress-label{font-size:var(--clds-fs-xs);font-weight:var(--clds-fw-display);color:var(--clds-ink-3);letter-spacing:.4px}
+.clds.clds .sm-progress-section{display:flex;flex-direction:column;gap:6px}
+
+/* ---- empty states: one shape everywhere ---- */
+.clds.clds .sm-empty,
+.clds.clds .sm-empty-state,
+.clds.clds .chamelearn-empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--clds-s3);
+  text-align:center;padding:var(--clds-s6,40px) var(--clds-s4);
+  border:2px dashed var(--clds-line-strong);border-radius:var(--clds-r-lg);
+  background:var(--clds-violet-tint);color:var(--clds-ink-2);
+  box-shadow:none;
+}
+.clds.clds .sm-empty > i,
+.clds.clds .sm-empty-state > i,
+.clds.clds .chamelearn-empty-state > i{font-size:28px;color:var(--clds-violet)}
+.clds.clds .sm-empty-title,
+.clds.clds .sm-empty-state h3,
+.clds.clds .chamelearn-empty-state h3{font-size:var(--clds-fs-body);font-weight:var(--clds-fw-display);color:var(--clds-ink);margin:0}
+.clds.clds .sm-empty p,
+.clds.clds .sm-empty-state p,
+.clds.clds .chamelearn-empty-state p{font-size:var(--clds-fs-sm);color:var(--clds-ink-3);margin:0;max-width:46ch}
+
+/* ---- authority inside .clds ----
+   chame-learn.css ships a polish layer of !important overrides on the same
+   dashboard classes. Inside a .clds surface the design system is the authority,
+   so these rules carry one extra class and !important to outrank it. */
+.clds.clds.clds.chamelearn-dashboard{font-family:var(--clds-font) !important;background:var(--clds-bg-page,#f8fafc) !important}
+.clds.clds.clds .sm-stat-card{
+  background:var(--clds-surface) !important;
+  border:var(--clds-border) solid var(--clds-line) !important;
+  border-radius:var(--clds-r-lg) !important;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line) !important;
+  backdrop-filter:none !important;
+}
+.clds.clds.clds .sm-stat-card:hover{transform:none !important;box-shadow:0 var(--clds-edge) 0 var(--clds-line) !important;background:var(--clds-surface) !important}
+.clds.clds.clds .sm-section,
+.clds.clds.clds .sm-subject-card,
+.clds.clds.clds .sm-student-card,
+.clds.clds.clds .sm-focus-card,
+.clds.clds.clds .sm-score-card,
+.clds.clds.clds .sm-detail{
+  background:var(--clds-surface) !important;
+  border:var(--clds-border) solid var(--clds-line) !important;
+  border-radius:var(--clds-r-lg) !important;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line) !important;
+}
+.clds.clds.clds .sm-stat-number{font-size:var(--clds-fs-xl) !important;font-weight:var(--clds-fw-display) !important;color:var(--clds-ink) !important;letter-spacing:-.01em !important;margin:0 !important}
+.clds.clds.clds .sm-stat-label{font-size:var(--clds-fs-xs) !important;font-weight:var(--clds-fw-display) !important;letter-spacing:.8px !important;text-transform:uppercase !important;color:var(--clds-ink-3) !important}
+.clds.clds.clds .sm-stat-icon{background:var(--clds-violet) !important;color:#fff !important;border-radius:var(--clds-r-sm) !important;box-shadow:0 2px 0 var(--clds-violet-edge) !important;width:36px !important;height:36px !important;font-size:var(--clds-fs-sm) !important}
+/* buttons */
+.clds.clds.clds .chamelearn-btn,
+.clds.clds.clds .sm-btn{
+  background:var(--clds-violet) !important;
+  border:0 !important;
+  color:#fff !important;
+  border-radius:var(--clds-r-md) !important;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge) !important;
+  text-transform:uppercase !important;
+  letter-spacing:var(--clds-btn-track) !important;
+  font-size:var(--clds-btn-fs) !important;
+  font-weight:var(--clds-fw-strong) !important;
+  padding:var(--clds-btn-pad) !important;
+  transform:none !important;
+}
+.clds.clds.clds .chamelearn-btn:hover,
+.clds.clds.clds .sm-btn:hover{background:var(--clds-violet) !important;filter:brightness(1.06);transform:none !important;box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge) !important;color:#fff !important}
+.clds.clds.clds .chamelearn-btn-secondary,
+.clds.clds.clds .chamelearn-btn-ghost,
+.clds.clds.clds .sm-btn-secondary{
+  background:var(--clds-surface) !important;
+  color:var(--clds-violet-edge) !important;
+  border:var(--clds-border) solid var(--clds-line-strong) !important;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line-strong) !important;
+}
+.clds.clds.clds .chamelearn-btn-secondary:hover,
+.clds.clds.clds .chamelearn-btn-ghost:hover{background:var(--clds-violet-tint) !important;color:var(--clds-violet-edge) !important;border-color:var(--clds-violet-tint-edge) !important}
+.clds.clds.clds .sm-icon-btn{background:var(--clds-violet) !important;color:#fff !important;box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge) !important;border:0 !important;border-radius:var(--clds-r-md) !important}
+/* page header: the Pro hero is violet, not indigo */
+.clds.clds.clds .chamelearn-dashboard-header{
+  background:var(--clds-violet) !important;
+  border-radius:var(--clds-r-xl) !important;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge) !important;
+}
+.clds.clds.clds .chamelearn-dashboard-header h1,
+.clds.clds.clds .chamelearn-header-content h1{color:#fff !important;font-size:var(--clds-fs-xxl) !important;font-weight:var(--clds-fw-display) !important;letter-spacing:-.01em !important}
+.clds.clds.clds .chamelearn-dashboard-header p{color:rgba(255,255,255,.85) !important}
+/* inputs and progress */
+.clds.clds.clds .sm-input{
+  background:var(--clds-surface) !important;color:var(--clds-ink) !important;
+  border:var(--clds-border) solid var(--clds-line-strong) !important;
+  border-radius:var(--clds-r-md) !important;box-shadow:0 2px 0 var(--clds-line) !important;
+  font-size:var(--clds-fs-sm) !important;
+}
+.clds.clds.clds .sm-progress-bar{background:var(--clds-track) !important;border-radius:99px !important;height:var(--clds-progress-h) !important}
+.clds.clds.clds .sm-progress-fill{background:var(--clds-violet) !important;border-radius:99px !important}
+/* empty states */
+.clds.clds.clds .sm-empty,
+.clds.clds.clds .sm-empty-state,
+.clds.clds.clds .chamelearn-empty-state{
+  display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;
+  gap:var(--clds-s3) !important;text-align:center !important;padding:var(--clds-s6,40px) var(--clds-s4) !important;
+  border:2px dashed var(--clds-line-strong) !important;border-radius:var(--clds-r-lg) !important;
+  background:var(--clds-violet-tint) !important;box-shadow:none !important;color:var(--clds-ink-2) !important;
+}
+
+/* ---- type face ----
+   cl-fonts.css sets Cairo on every sm-/chamelearn-/cl- element through a
+   zero-specificity :where(). A direct declaration beats inheritance, so each
+   text element has to be named here to take the Pro's stack. Icons excluded. */
+.clds.clds .sm-stat-number,
+.clds.clds .sm-stat-label,
+.clds.clds .sm-stat-info,
+.clds.clds .sm-section h2,
+.clds.clds .sm-section h3,
+.clds.clds .sm-section-title,
+.clds.clds .sm-detail-label,
+.clds.clds .sm-detail-value,
+.clds.clds .sm-progress-label,
+.clds.clds .sm-input,
+.clds.clds .sm-empty,
+.clds.clds .sm-empty-state,
+.clds.clds .sm-empty-state h3,
+.clds.clds .sm-empty-title,
+.clds.clds .chamelearn-empty-state,
+.clds.clds .chamelearn-empty-state h3,
+.clds.clds .chamelearn-btn,
+.clds.clds .sm-btn,
+.clds.clds .chamelearn-dashboard-header h1,
+.clds.clds .chamelearn-header-content h1,
+.clds.clds .chamelearn-dashboard-header p,
+.clds.clds .sm-form-group label{font-family:var(--clds-font)}
+
+/* ---- subject card interior ----
+   The card body was a stack of inline-styled rows at 11px. Same content,
+   the Pro's scale: a chip strip, then labelled progress rows. */
+.clds.clds.clds .sm-subject-card{
+  display:flex !important;flex-direction:column !important;gap:var(--clds-s3) !important;
+  padding:var(--clds-pad-card) !important;cursor:pointer;
+}
+.clds.clds.clds .sm-subject-header{display:flex !important;align-items:flex-start !important;justify-content:space-between !important;gap:var(--clds-s3) !important}
+.clds.clds.clds .sm-subject-header h3{font-size:var(--clds-fs-lg) !important;font-weight:var(--clds-fw-display) !important;color:var(--clds-ink) !important;margin:0 !important;line-height:1.2 !important}
+.clds.clds.clds .sm-subject-actions{display:flex !important;gap:8px !important;flex:none}
+.clds.clds.clds .sm-subject-actions .sm-icon-btn{width:32px !important;height:32px !important;border-radius:var(--clds-r-sm) !important;font-size:var(--clds-fs-xs) !important}
+.clds.clds.clds .sm-subject-details{display:flex !important;flex-wrap:wrap !important;gap:8px !important;margin:0 !important}
+.clds.clds.clds .sm-subject-details .sm-detail{
+  display:inline-flex !important;align-items:center !important;gap:6px !important;
+  padding:5px 10px !important;border-radius:calc(var(--clds-r-sm) - 2px) !important;
+  background:var(--clds-violet-tint) !important;border:var(--clds-border) solid var(--clds-violet-tint-edge) !important;
+  box-shadow:none !important;width:auto !important;
+}
+.clds.clds.clds .sm-subject-details .sm-detail-label{
+  font-size:var(--clds-fs-xs) !important;font-weight:var(--clds-fw-strong) !important;
+  text-transform:none !important;letter-spacing:0 !important;color:var(--clds-ink-2) !important;
+}
+.clds.clds.clds .sm-subject-details .sm-detail-value{
+  font-size:var(--clds-fs-xs) !important;font-weight:var(--clds-fw-display) !important;
+  color:var(--clds-violet-edge) !important;margin:0 !important;
+}
+.clds.clds.clds .sm-subject-card .sm-progress-section{gap:6px !important}
+.clds.clds.clds .sm-subject-card .sm-progress-label{
+  display:flex !important;justify-content:space-between !important;gap:8px !important;
+  font-size:var(--clds-fs-xs) !important;font-weight:var(--clds-fw-strong) !important;
+  color:var(--clds-ink-2) !important;text-transform:none !important;letter-spacing:0 !important;
+}
+.clds.clds.clds .sm-subject-card .sm-progress-bar{height:10px !important;background:var(--clds-track) !important;border:0 !important}
+.clds.clds.clds .sm-subject-card .sm-progress-fill{background:var(--clds-violet) !important}
+.clds.clds.clds .sm-subject-footer{
+  margin:0 !important;padding-top:var(--clds-s2) !important;border-top:1px solid var(--clds-line) !important;
+  font-size:var(--clds-fs-xs) !important;color:var(--clds-ink-3) !important;text-align:center !important;
+}
+
+/* ---- narrow screens: stats stay a row of two, not four stacked cards ---- */
+@media (max-width:700px){
+  .clds.clds .chamelearn-header-stats{display:grid !important;grid-template-columns:1fr 1fr !important;grid-auto-rows:auto !important;align-items:stretch !important;gap:var(--clds-s3) !important}
+  .clds.clds .sm-stat{display:grid !important;gap:var(--clds-s3) !important}
+  .clds.clds.clds .sm-stat-card{flex-direction:column !important;text-align:center !important;gap:8px !important;padding:var(--clds-s3) !important;padding-block-end:var(--clds-s4) !important;height:auto !important;min-height:0 !important;justify-content:flex-start !important;align-items:center !important}
+  .clds.clds.clds .sm-stat-label{line-height:1.25 !important;overflow:visible !important;white-space:normal !important}
+  .clds.clds.clds .sm-stat-number{font-size:var(--clds-fs-lg) !important}
+  .clds.clds.clds .sm-stat-label{font-size:11px !important;letter-spacing:.5px !important}
+  .clds.clds.clds .sm-subject-card{padding:var(--clds-s4) !important}
+}
+
+/* ---- a word is not a number ----
+   The overall grade prints a word (Not started / Excellent) in the same slot as
+   the numeric stats. It gets .sm-stat-value: display size, allowed to wrap, and
+   never sized by the number rule. Cards grow with it. */
+.clds.clds .sm-stat-value{
+  font-family:var(--clds-font);
+  font-size:var(--clds-fs-body);
+  font-weight:var(--clds-fw-display);
+  line-height:1.15;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.clds.clds .sm-stat-number{white-space:normal;overflow-wrap:anywhere}
+.clds.clds.clds .sm-stat-info{min-width:0;flex:1 1 auto}
+@media (max-width:700px){
+  .clds.clds .sm-stat-value{font-size:var(--clds-fs-sm) !important;line-height:1.2 !important}
+}
+
+/* ---- narrow screens, final word ----
+   These sit last on purpose: the authority block above carries !important at
+   equal specificity, and the last one wins. Line height is set explicitly
+   because the old dashboard rule pins .sm-stat-number to line-height:1, which
+   makes the box shorter than the glyphs and clips a word like "Not started". */
+@media (max-width:700px){
+  .clds.clds.clds.chamelearn-dashboard .sm-stat-card{overflow:visible !important}
+  .clds.clds.clds.chamelearn-dashboard .sm-stat-number{
+    font-size:var(--clds-fs-lg) !important;
+    line-height:1.2 !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+  }
+  .clds.clds.clds.chamelearn-dashboard .sm-stat-value{
+    font-size:var(--clds-fs-sm) !important;
+    line-height:1.25 !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+  }
+}
+
+/* ---- the create-lesson modal ----
+   Same card, type scale and fields as the rest of the surface. */
+.clds .chamelearn-modal-content{
+  background:var(--clds-surface);
+  border:var(--clds-border) solid var(--clds-line);
+  border-radius:var(--clds-r-lg);
+  padding:var(--clds-pad-card);
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line),0 24px 60px rgba(15,23,42,.18);
+}
+.clds .chamelearn-modal-content h3{
+  font-family:var(--clds-font);
+  font-size:var(--clds-fs-lg);
+  font-weight:var(--clds-fw-display);
+  color:var(--clds-ink);
+  letter-spacing:-.01em;
+  margin:0 0 var(--clds-s3);
+  display:flex;align-items:center;gap:10px;
+}
+.clds .chamelearn-modal-content h3 i{color:var(--clds-violet)}
+.clds .chamelearn-modal-subject-name{font-size:var(--clds-fs-sm);color:var(--clds-ink-2);margin:0 0 var(--clds-s3)}
+.clds .chamelearn-modal .sm-hint{font-size:var(--clds-fs-xs);color:var(--clds-ink-3);margin:6px 0 0}
+.clds .chamelearn-modal-actions{
+  display:flex;justify-content:flex-end;gap:var(--clds-s2);
+  margin-block-start:var(--clds-s4);padding-block-start:var(--clds-s3);
+  border-top:1px solid var(--clds-line);
+}
+
+/* ---- lesson editor shell ----
+   #chamelearn-root carries .clds, so the editor gets the same cards, buttons
+   and fields as the dashboards instead of the old lavender panels. */
+.clds .composer{
+  background:var(--clds-surface);
+  border:var(--clds-border) solid var(--clds-line);
+  border-radius:var(--clds-r-lg);
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line);
+  padding:var(--clds-pad-card);
+}
+.clds .cl-lesson-title,
+.clds h1.cl-lesson-title{
+  font-family:var(--clds-font);
+  font-size:var(--clds-fs-xxl);
+  font-weight:var(--clds-fw-display);
+  letter-spacing:-.01em;
+  color:var(--clds-ink);
+  margin:0 0 6px;
+}
+.clds .cl-lesson-note,
+.clds .encouragement{font-size:var(--clds-fs-sm);color:var(--clds-ink-3)}
+.clds textarea,
+.clds input[type="text"],
+.clds input[type="url"],
+.clds input[type="search"]{
+  font-family:var(--clds-font);
+  font-size:var(--clds-fs-sm);
+  color:var(--clds-ink);
+  background:var(--clds-surface);
+  border:var(--clds-border) solid var(--clds-line-strong);
+  border-radius:var(--clds-r-md);
+  padding:12px 14px;
+  box-shadow:0 2px 0 var(--clds-line);
+}
+.clds textarea:focus,
+.clds input:focus{outline:0;border-color:var(--clds-violet);box-shadow:0 0 0 3px var(--clds-violet-tint)}
+.clds .file-drop-area{
+  background:var(--clds-violet-tint);
+  border:2px dashed var(--clds-line-strong);
+  border-radius:var(--clds-r-lg);
+  color:var(--clds-ink-2);
+}
+.clds .file-drop-area i{color:var(--clds-violet)}
+.clds .or-text{font-size:var(--clds-fs-xs);letter-spacing:.8px;text-transform:uppercase;color:var(--clds-ink-3)}
+.clds .file-upload-btn{
+  background:var(--clds-surface);color:var(--clds-violet);
+  border:var(--clds-border) solid var(--clds-violet);
+  border-radius:50%;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge);
+}
+.clds .file-upload-btn i{color:var(--clds-violet)}
+/* section cards */
+.clds .card-front{
+  background:var(--clds-surface);
+  border:var(--clds-border) solid var(--clds-line);
+  border-radius:var(--clds-r-lg);
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line);
+  padding:var(--clds-pad-card);
+}
+.clds .card-title{
+  font-size:var(--clds-fs-lg);
+  font-weight:var(--clds-fw-display);
+  color:var(--clds-ink);
+  justify-content:center;
+  gap:8px;
+  margin-bottom:var(--clds-s2);
+}
+.clds .card-title i{color:var(--clds-violet)}
+.clds .card-snippet{font-size:var(--clds-fs-sm);color:var(--clds-ink-3);margin-bottom:var(--clds-s3)}
+.clds .card-actions{display:flex;flex-direction:column;gap:8px}
+/* buttons in the shell */
+.clds .btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--clds-font);
+  font-size:var(--clds-btn-fs);
+  font-weight:var(--clds-fw-strong);
+  letter-spacing:var(--clds-btn-track);
+  text-transform:uppercase;
+  border-radius:var(--clds-r-md);
+  padding:var(--clds-btn-pad);
+  border:0;cursor:pointer;text-decoration:none;
+  background:var(--clds-violet);color:#fff;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge);
+}
+.clds .btn:hover{filter:brightness(1.06)}
+.clds .btn:active{transform:translateY(var(--clds-edge));box-shadow:0 0 0 var(--clds-violet-edge)}
+.clds .btn.ghost,
+.clds .btn:not(.primary):not(.ghost){
+  background:var(--clds-surface);color:var(--clds-violet-edge);
+  border:var(--clds-border) solid var(--clds-line-strong);
+  box-shadow:0 var(--clds-edge) 0 var(--clds-line-strong);
+}
+.clds .btn.ghost{background:var(--clds-surface-2,#f1f5f9);color:var(--clds-ink-2)}
+/* exercises inside the shell */
+.clds .exercise-item{
+  background:var(--clds-surface);
+  border:var(--clds-border) solid var(--clds-line);
+  border-radius:var(--clds-r-md);
+  box-shadow:0 2px 0 var(--clds-line);
+  padding:var(--clds-pad-row);
+}
+.clds .exercise-question{font-size:var(--clds-fs-body);font-weight:var(--clds-fw-strong);color:var(--clds-ink)}
+.clds .exercise-option{
+  background:var(--clds-surface);
+  border:var(--clds-border) solid var(--clds-line-strong);
+  border-radius:var(--clds-r-md);
+  padding:10px 14px;
+  color:var(--clds-ink-2);
+}
+.clds .exercise-option:hover{border-color:var(--clds-violet-tint-edge);background:var(--clds-violet-tint)}
+
+/* edit-mode switch: in flow above the title, on the design system */
+.clds .clds-edit-mode-btn,
+.clds #edit-mode-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--clds-font);
+  font-size:var(--clds-fs-xs);
+  font-weight:var(--clds-fw-strong);
+  letter-spacing:var(--clds-btn-track);
+  text-transform:uppercase;
+  background:var(--clds-violet);color:#fff;
+  border:0;border-radius:var(--clds-r-sm);
+  padding:7px 12px;margin-block-end:var(--clds-s2);
+  cursor:pointer;
+  box-shadow:0 var(--clds-edge) 0 var(--clds-violet-edge);
+}

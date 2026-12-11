@@ -9,7 +9,22 @@
             .then(function (r) { return r.json(); })
             .then(function (data) {
                 var courses = (data && data.success && data.data && data.data.courses) ? data.data.courses : [];
+                var courseGroup = document.getElementById('smLessonCourseGroup');
+                var nativeGroup = document.getElementById('smNewCourseGroup');
                 if (!courses.length) {
+                    if (data && data.success && data.data && data.data.can_create_native) {
+                        // No LMS on this site: let the teacher name the first course here.
+                        selectEl.innerHTML = '<option value="">No courses yet</option>';
+                        if (hintEl) hintEl.style.display = 'none';
+                        if (courseGroup) courseGroup.style.display = 'none';
+                        if (nativeGroup) nativeGroup.style.display = 'block';
+                        var nameInput = document.getElementById('smNewCourseName');
+                        if (nameInput) {
+                            nameInput.value = '';
+                            setTimeout(function () { nameInput.focus(); }, 60);
+                        }
+                        return;
+                    }
                     selectEl.innerHTML = '<option value="">No courses found</option>';
                     if (hintEl) {
                         hintEl.style.display = 'block';
@@ -18,6 +33,8 @@
                     return;
                 }
                 if (hintEl) hintEl.style.display = 'none';
+                if (courseGroup) courseGroup.style.display = '';
+                if (nativeGroup) nativeGroup.style.display = 'none';
                 selectEl.innerHTML = '<option value="">Select a course</option>';
                 courses.forEach(function (c) {
                     var opt = document.createElement('option');
@@ -27,7 +44,7 @@
                 });
                 if (courses.length === 1) {
                     selectEl.selectedIndex = 1;
-                    selectEl.dispatchEvent(new Event('change'));
+                    selectEl.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             })
             .catch(function () {
@@ -50,6 +67,41 @@
         if (modalEl) modalEl.style.display = 'flex';
         if (selectEl) fillCourses(selectEl, hintEl);
         setTimeout(function () { if (titleEl) titleEl.focus(); }, 120);
+    };
+
+    window.smCreateNativeCourse = function (btn) {
+        var input = document.getElementById('smNewCourseName');
+        var name = input ? input.value.trim() : '';
+        if (!name) { alert('Enter a course name.'); return; }
+        var selectEl = document.getElementById('smLessonSubjectSelect');
+        var hintEl = document.getElementById('smLessonCourseHint');
+        var original = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = 'Creating...'; }
+        var body = new FormData();
+        body.append('action', 'chamelearn_create_native_subject');
+        body.append('nonce', window.ChameLearn_NONCE);
+        body.append('name', name);
+        fetch(window.ChameLearn_AJAX_URL, { method: 'POST', body: body })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data || !data.success) {
+                    alert((data && data.data && data.data.message) ? data.data.message : 'Could not create the course.');
+                    if (btn) { btn.disabled = false; btn.innerHTML = original; }
+                    return;
+                }
+                if (btn) { btn.disabled = false; btn.innerHTML = original; }
+                var nativeGroup = document.getElementById('smNewCourseGroup');
+                if (nativeGroup) nativeGroup.style.display = 'none';
+                var courseGroup = document.getElementById('smLessonCourseGroup');
+                if (courseGroup) courseGroup.style.display = '';
+                fillCourses(selectEl, hintEl);
+                var titleEl = document.getElementById('smNewLessonTitle');
+                if (titleEl) setTimeout(function () { titleEl.focus(); }, 200);
+            })
+            .catch(function () {
+                alert('Connection error');
+                if (btn) { btn.disabled = false; btn.innerHTML = original; }
+            });
     };
 
     document.addEventListener('change', function (e) {

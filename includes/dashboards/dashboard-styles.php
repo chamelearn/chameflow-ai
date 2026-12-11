@@ -157,7 +157,11 @@ if (!function_exists('chamelearn_get_dashboard_css')) {
             font-weight: 600;
         }
         
-        .chamelearn-dashboard-content { display: grid; gap: 30px; }
+        /* A grid track defaults to min-content, so one wide child stretched the whole dashboard
+           to 923px inside a 390px viewport. Pin the track to the viewport and let children shrink. */
+        .chamelearn-dashboard-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+        .chamelearn-dashboard-content > *, .sm-section, .sm-subjects-grid > *, .sm-subject-card { min-width: 0; }
+        .sm-notice, .sm-section h2, .sm-subject-card h3, .sm-score-header h4 { overflow-wrap: anywhere; }
         
         .sm-section { 
             background: var(--sm-bg-card); 
@@ -301,15 +305,16 @@ if (!function_exists('chamelearn_get_dashboard_css')) {
         
         .sm-top-students { display: grid; gap: 18px; }
         .sm-student-card { 
-            display: flex; align-items: center; gap: 20px; padding: 22px; 
+            display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 22px; min-width: 0; 
             background: var(--cl-bg); border-radius: 16px; border: 1px solid var(--cl-line); transition: all 0.3s;
         }
         .sm-student-card:hover { border-color: var(--sm-primary); transform: translateX(-5px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15); }
         .sm-rank { font-size: 32px; font-weight: 800; color: var(--sm-primary); min-width: 50px; text-align: center; }
-        .sm-student-info { flex: 1; }
+        .sm-student-info { flex: 1 1 160px; min-width: 0; }
+        .sm-student-name, .sm-student-email { overflow-wrap: anywhere; }
         .sm-student-name { font-size: 17px; font-weight: 700; color: var(--sm-text-dark); margin-bottom: 4px; }
         .sm-student-email { font-size: 13px; color: var(--sm-text-light); }
-        .sm-student-stats { display: flex; gap: 25px; }
+        .sm-student-stats { display: flex; flex-wrap: wrap; gap: 25px; }
         .sm-stat { text-align: center; }
         .sm-stat-value { font-size: 22px; font-weight: 800; color: var(--sm-primary); display: block; }
         .sm-stat-label { font-size: 11px; color: var(--sm-text-light); margin-top: 4px; font-weight: 600; }
@@ -413,7 +418,8 @@ if (!function_exists('chamelearn_get_dashboard_css')) {
         .sm-lms-link-box a { color: var(--cl-info); font-weight: 700; text-decoration: none; font-size: 14px; transition: all 0.2s; }
         .sm-lms-link-box a:hover { text-decoration: underline; }
         
-        .chamelearn-lessons-list, .sm-students-list { display: grid; gap: 10px; }
+        .chamelearn-lessons-list, .sm-students-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+        .chamelearn-lessons-list > *, .sm-students-list > * { min-width: 0; }
         .chamelearn-lesson-item, .sm-student-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; background: var(--cl-bg); border-radius: 12px; transition: all 0.2s; gap: 15px; flex-wrap: wrap; border: 1px solid var(--cl-surface-2); }
         .chamelearn-lesson-item:hover, .sm-student-item:hover { background: var(--cl-info-soft); transform: translateX(-4px); border-color: var(--cl-info-line); }
         .chamelearn-lesson-info, .sm-student-info-col { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px; }
@@ -469,6 +475,21 @@ if (!function_exists('chamelearn_get_dashboard_css')) {
         
         @media (max-width: 480px) {
             .chamelearn-header-stats { grid-template-columns: 1fr; }
+            .sm-section-actions { flex-wrap: wrap; gap: 10px; }
+            .chamelearn-btn, .chamelearn-btn-full { max-width: 100%; }
+            /* The student card stacks at 768; on a phone its stats were wrapping one per line with a
+               25px gap, so the card read taller than the section around it. Keep the four stats on
+               one row and tighten the air. */
+            .sm-student-card { gap: 12px; padding: 16px; }
+            .sm-rank { font-size: 26px; min-width: 0; }
+            /* The four stats were each rendering 200px wide inside a 250px row, so flex wrapped them
+               one per line and the card read three times its natural height. Grid tracks ignore the
+               own width of the child, and the scoped selectors win over the older .sm-stat rules that a
+               later stylesheet still carries. */
+            .sm-top-students .sm-student-stats { flex-wrap: wrap; justify-content: center; gap: 10px 12px; width: 100%; }
+            .sm-top-students .sm-stat { flex: 0 0 44%; min-width: 0; }
+            .sm-top-students .sm-stat-value { font-size: 15px; }
+            .sm-top-students .sm-stat-label { font-size: 10px; margin-top: 2px; }
             .sm-subject-details { grid-template-columns: 1fr; }
             .chamelearn-btn-full { font-size: 14px; padding: 12px; }
         }

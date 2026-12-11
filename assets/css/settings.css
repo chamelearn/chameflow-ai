@@ -1,9 +1,11 @@
 .chamelearn-settings { max-width: 880px; margin: 24px auto; padding: 0 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", sans-serif; }
     .chamelearn-settings * { box-sizing: border-box; }
-    .chamelearn-settings-header { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, var(--cl-primary-600) 0%, #a855f7 100%); padding: 28px 32px; border-radius: 16px; color: white; box-shadow: 0 10px 25px rgba(124, 58, 237, 0.2); margin-bottom: 28px; }
+    .chamelearn-settings-header { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, var(--cl-primary-600, #7c3aed) 0%, #a855f7 100%); padding: 28px 32px; border-radius: 16px; color: white; box-shadow: 0 10px 25px rgba(124, 58, 237, 0.2); margin-bottom: 28px; }
     .chamelearn-settings-title { display: flex; align-items: center; gap: 16px; }
     .chamelearn-logo { width: 52px; height: 52px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
-    .chamelearn-settings-header h1 { margin: 0; font-size: 22px; font-weight: 700; }
+    .chamelearn-settings-header h1 { margin: 0; font-size: 22px; font-weight: 700; color: #fff; }
+    /* Long key URLs must wrap inside the step card on a phone instead of running past its edge. */
+    .chamelearn-settings a, .chamelearn-settings code { overflow-wrap: anywhere; word-break: break-word; }
     .chamelearn-subtitle { margin: 4px 0 0; opacity: 0.9; font-size: 14px; }
     .chamelearn-status { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(255,255,255,0.2); border-radius: 20px; font-weight: 600; font-size: 14px; }
     .chamelearn-status .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #f87171; }
@@ -14,22 +16,22 @@
     .welcome-content p { margin: 0; color: #6b7280; line-height: 1.6; }
     .chamelearn-steps { display: flex; flex-direction: column; gap: 20px; margin-bottom: 28px; }
     .chamelearn-step { display: flex; gap: 20px; background: white; border: 2px solid #e5e7eb; border-radius: 14px; padding: 24px; }
-    .chamelearn-step.active { border-color: var(--cl-primary-600); box-shadow: 0 4px 20px rgba(124, 58, 237, 0.1); }
+    .chamelearn-step.active { border-color: var(--cl-primary-600, #7c3aed); box-shadow: 0 4px 20px rgba(124, 58, 237, 0.1); }
     .step-number { flex-shrink: 0; width: 40px; height: 40px; background: #f3f4f6; color: #6b7280; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
-    .chamelearn-step.active .step-number { background: var(--cl-primary-600); color: white; }
+    .chamelearn-step.active .step-number { background: var(--cl-primary-600, #7c3aed); color: white; }
     .step-content h3 { margin: 0 0 8px; color: #1f2937; font-size: 18px; }
     .step-content > p { margin: 0 0 14px; color: #6b7280; line-height: 1.6; }
-    .chamelearn-primary-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--cl-primary-600); color: white !important; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; font-size: 15px; transition: all 0.2s; }
+    .chamelearn-primary-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--cl-primary-600, #7c3aed); color: white !important; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; font-size: 15px; transition: all 0.2s; }
     .chamelearn-primary-btn:hover { background: var(--cl-primary-700); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3); }
-    .chamelearn-secondary-btn { display: inline-flex; align-items: center; gap: 8px; background: white; color: var(--cl-primary-600) !important; border: 2px solid var(--cl-primary-600); padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .chamelearn-secondary-btn { display: inline-flex; align-items: center; gap: 8px; background: white; color: var(--cl-primary-600, #7c3aed) !important; border: 2px solid var(--cl-primary-600, #7c3aed); padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
     .btn-icon { font-size: 18px; }
     .btn-arrow { opacity: 0.8; }
     .step-tips { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
     .tip { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #6b7280; line-height: 1.5; }
-    .tip a { color: var(--cl-primary-600); }
+    .tip a { color: var(--cl-primary-600, #7c3aed); }
     .input-wrapper { position: relative; margin-bottom: 14px; }
     .input-wrapper input { width: 100%; padding: 14px 48px 14px 44px; font-family: "SF Mono", Consolas, monospace; font-size: 14px; border: 2px solid #e5e7eb; border-radius: 10px; background: #f9fafb; direction: ltr; text-align: left; }
-    .input-wrapper input:focus { outline: none; border-color: var(--cl-primary-600); background: white; box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1); }
+    .input-wrapper input:focus { outline: none; border-color: var(--cl-primary-600, #7c3aed); background: white; box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1); }
     .input-wrapper .input-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; }
     .input-wrapper .toggle-visibility { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 18px; cursor: pointer; }
     .form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -68,5 +70,5 @@
     .copy-key:hover { background: #f3f4f6; }
     .info-note { color: #6b7280; font-size: 13px; margin: 0; }
     .chamelearn-security-card ul { padding-right: 20px; color: #4b5563; line-height: 1.8; }
-    .chamelearn-security-card a { color: var(--cl-primary-600); }
-    @media (max-width: 640px) { .chamelearn-settings-header { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; } .chamelearn-step { padding: 18px; } .chamelearn-welcome-banner { flex-direction: column; text-align: center; } }
+    .chamelearn-security-card a { color: var(--cl-primary-600, #7c3aed); }
+    @media (max-width: 640px) { .chamelearn-settings-header { flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; } .chamelearn-settings-title { min-width: 0; width: 100%; } .chamelearn-settings-title > div { min-width: 0; } .chamelearn-settings-header h1 { font-size: 18px; overflow-wrap: anywhere; } .chamelearn-step { padding: 18px; } .chamelearn-welcome-banner { flex-direction: column; text-align: center; } }

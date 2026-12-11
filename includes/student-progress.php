@@ -21,21 +21,24 @@ function chamelearn_create_progress_tables() {
     $sql_progress = "CREATE TABLE IF NOT EXISTS {$progress_table} (
         id bigint(20) NOT NULL AUTO_INCREMENT,
         user_id bigint(20) NOT NULL,
+        learner_id bigint(20) NOT NULL DEFAULT 0,
         lesson_id bigint(20) NOT NULL,
         subject_id bigint(20) NOT NULL,
         completed_sections longtext,
         section_scores longtext,
         last_accessed datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         PRIMARY KEY (id),
-        UNIQUE KEY user_lesson (user_id, lesson_id),
+        UNIQUE KEY user_lesson (user_id, learner_id, lesson_id),
         KEY subject_id (subject_id),
-        KEY user_id (user_id)
+        KEY user_id (user_id),
+        KEY learner_id (learner_id)
     ) {$charset_collate};";
     
     $scores_table = $wpdb->prefix . 'sm_exercise_scores';
     $sql_scores = "CREATE TABLE IF NOT EXISTS {$scores_table} (
         id bigint(20) NOT NULL AUTO_INCREMENT,
         user_id bigint(20) NOT NULL,
+        learner_id bigint(20) NOT NULL DEFAULT 0,
         session_id varchar(100) NOT NULL,
         lesson_id bigint(20) NOT NULL,
         subject_id bigint(20) NOT NULL,
@@ -49,6 +52,7 @@ function chamelearn_create_progress_tables() {
         is_first_attempt tinyint(1) DEFAULT 1,
         PRIMARY KEY (id),
         KEY user_id (user_id),
+        KEY learner_id (learner_id),
         KEY lesson_id (lesson_id),
         KEY subject_id (subject_id),
         KEY session_id (session_id),
@@ -58,6 +62,34 @@ function chamelearn_create_progress_tables() {
     require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
     dbDelta($sql_progress);
     dbDelta($sql_scores);
+
+    // A signed-out learner needs its own column and its own key, or every visitor on a site
+    // with no LMS would share one row. Added explicitly because dbDelta does not reliably
+    // alter a table it did not create in exactly this shape.
+    if (get_option('chamelearn_progress_learner_key') !== 'yes') {
+        foreach (array($progress_table, $scores_table) as $table_name) {
+            $has_column = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$table_name} LIKE %s", 'learner_id'));
+            if (!$has_column) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time column addition on a ChameFlow AI-owned table.
+                $wpdb->query("ALTER TABLE {$table_name} ADD COLUMN learner_id bigint(20) NOT NULL DEFAULT 0");
+            }
+        }
+        $index = $wpdb->get_results($wpdb->prepare("SHOW INDEX FROM {$progress_table} WHERE Key_name = %s", 'user_lesson'), ARRAY_A);
+        $cols = array();
+        foreach ((array) $index as $row) {
+            $cols[(int) $row['Seq_in_index']] = $row['Column_name'];
+        }
+        ksort($cols);
+        if (array_values($cols) !== array('user_id', 'learner_id', 'lesson_id')) {
+            if (!empty($index)) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time index migration on a ChameFlow AI-owned table.
+                $wpdb->query("ALTER TABLE {$progress_table} DROP INDEX user_lesson");
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time index migration on a ChameFlow AI-owned table.
+            $wpdb->query("ALTER TABLE {$progress_table} ADD UNIQUE KEY user_lesson (user_id, learner_id, lesson_id)");
+        }
+        update_option('chamelearn_progress_learner_key', 'yes');
+    }
 }
 
 if (!function_exists('chamelearn_get_lesson_sections_count')) {
@@ -75,9 +107,10 @@ if (!function_exists('chamelearn_calculate_lesson_progress')) {
     function chamelearn_calculate_lesson_progress($user_id, $lesson_id, $subject_id) {
         global $wpdb;
         $total_sections = chamelearn_get_lesson_sections_count($lesson_id);
+        $learner_id = function_exists('chamelearn_current_learner_id') ? chamelearn_current_learner_id(false) : 0;
         $progress_record = $wpdb->get_row($wpdb->prepare(
-            "SELECT completed_sections FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND lesson_id = %d AND subject_id = %d",
-            $user_id, $lesson_id, $subject_id
+            "SELECT completed_sections FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND learner_id = %d AND lesson_id = %d AND subject_id = %d",
+            $user_id, $learner_id, $lesson_id, $subject_id
         ), ARRAY_A);
         
         $completed_sections = 0;
@@ -108,9 +141,10 @@ if (!function_exists('chamelearn_update_student_progress')) {
             return false;
         }
         
+        $learner_id = function_exists('chamelearn_current_learner_id') ? chamelearn_current_learner_id(false) : 0;
         $existing = $wpdb->get_row($wpdb->prepare(
-            "SELECT completed_sections, section_scores FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND lesson_id = %d AND subject_id = %d",
-            $user_id, $lesson_id, $subject_id
+            "SELECT completed_sections, section_scores FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND learner_id = %d AND lesson_id = %d AND subject_id = %d",
+            $user_id, $learner_id, $lesson_id, $subject_id
         ), ARRAY_A);
         
         $completed_sections = [];
@@ -120,8 +154,8 @@ if (!function_exists('chamelearn_update_student_progress')) {
         }
         
         $exercise_score = $wpdb->get_row($wpdb->prepare(
-            "SELECT score_correct, score_total, score_percentage, xp_earned FROM {$wpdb->prefix}sm_exercise_scores WHERE user_id = %d AND lesson_id = %d AND subject_id = %d AND is_first_attempt = 1 ORDER BY completed_at DESC LIMIT 1",
-            $user_id, $lesson_id, $subject_id
+            "SELECT score_correct, score_total, score_percentage, xp_earned FROM {$wpdb->prefix}sm_exercise_scores WHERE user_id = %d AND learner_id = %d AND lesson_id = %d AND subject_id = %d AND is_first_attempt = 1 ORDER BY completed_at DESC LIMIT 1",
+            $user_id, $learner_id, $lesson_id, $subject_id
         ), ARRAY_A);
         
         $section_scores = [];
@@ -144,14 +178,14 @@ if (!function_exists('chamelearn_update_student_progress')) {
                 'completed_sections' => wp_json_encode($completed_sections),
                 'section_scores' => wp_json_encode($section_scores),
                 'last_accessed' => current_time('mysql')
-            ], ['user_id' => $user_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id], ['%s', '%s', '%s'], ['%d', '%d', '%d']);
+            ], ['user_id' => $user_id, 'learner_id' => $learner_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id], ['%s', '%s', '%s'], ['%d', '%d', '%d', '%d']);
         } else {
             $wpdb->insert($wpdb->prefix . 'sm_student_progress', [
-                'user_id' => $user_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id,
+                'user_id' => $user_id, 'learner_id' => $learner_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id,
                 'completed_sections' => wp_json_encode($completed_sections),
                 'section_scores' => wp_json_encode($section_scores),
                 'last_accessed' => current_time('mysql')
-            ], ['%d', '%d', '%d', '%s', '%s', '%s']);
+            ], ['%d', '%d', '%d', '%d', '%s', '%s', '%s']);
         }
         return true;
     }
@@ -163,10 +197,11 @@ if (!function_exists('chamelearn_ajax_get_student_progress')) {
         if (!wp_verify_nonce($nonce, 'chamelearn_nonce')) {
             wp_send_json_error(['message' => __('Invalid security token.', 'chameflow-ai')], 403);
         }
-        if (!is_user_logged_in()) {
+        $user_id = get_current_user_id();
+        $learner_id = function_exists('chamelearn_current_learner_id') ? chamelearn_current_learner_id() : 0;
+        if (!$user_id && !$learner_id) {
             wp_send_json_error(['message' => __('You must be logged in.', 'chameflow-ai')]);
         }
-        $user_id = get_current_user_id();
         $subject_id = intval($_GET['subject_id'] ?? 0);
         $lesson_id = intval($_GET['lesson_id'] ?? 0);
         
@@ -176,8 +211,8 @@ if (!function_exists('chamelearn_ajax_get_student_progress')) {
         
         global $wpdb;
         $progress_record = $wpdb->get_row($wpdb->prepare(
-            "SELECT completed_sections, section_scores FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND lesson_id = %d AND subject_id = %d", 
-            $user_id, $lesson_id, $subject_id
+            "SELECT completed_sections, section_scores FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND learner_id = %d AND lesson_id = %d AND subject_id = %d", 
+            $user_id, $learner_id, $lesson_id, $subject_id
         ), ARRAY_A);
         
         $completed_sections_list = [];
@@ -197,8 +232,8 @@ if (!function_exists('chamelearn_ajax_get_student_progress')) {
         $percentage = $total_sections > 0 ? round(($completed_count / $total_sections) * 100) : 0;
         
         $exercises = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}sm_exercise_scores WHERE user_id = %d AND subject_id = %d AND lesson_id = %d ORDER BY completed_at DESC",
-            $user_id, $subject_id, $lesson_id
+            "SELECT * FROM {$wpdb->prefix}sm_exercise_scores WHERE user_id = %d AND learner_id = %d AND subject_id = %d AND lesson_id = %d ORDER BY completed_at DESC",
+            $user_id, $learner_id, $subject_id, $lesson_id
         ), ARRAY_A);
         
         $total_exercises = count($exercises);
@@ -224,6 +259,7 @@ if (!function_exists('chamelearn_ajax_get_student_progress')) {
         ]);
     }
     add_action('wp_ajax_chamelearn_get_student_progress', 'chamelearn_ajax_get_student_progress');
+    add_action('wp_ajax_nopriv_chamelearn_get_student_progress', 'chamelearn_ajax_get_student_progress');
     }
 
 if (!function_exists('chamelearn_ajax_mark_section_completed')) {
@@ -232,10 +268,11 @@ if (!function_exists('chamelearn_ajax_mark_section_completed')) {
         if (!wp_verify_nonce($nonce, 'chamelearn_nonce')) {
             wp_send_json_error(['message' => __('Invalid security token.', 'chameflow-ai')], 403);
         }
-        if (!is_user_logged_in()) {
+        $user_id = get_current_user_id();
+        $learner_id = function_exists('chamelearn_current_learner_id') ? chamelearn_current_learner_id() : 0;
+        if (!$user_id && !$learner_id) {
             wp_send_json_error(['message' => __('You must be logged in.', 'chameflow-ai')]);
         }
-        $user_id = get_current_user_id();
         $lesson_id = intval($_POST['lesson_id'] ?? 0);
         $subject_id = intval($_POST['subject_id'] ?? 0);
         $section_id = sanitize_text_field($_POST['section_id'] ?? '');
@@ -246,8 +283,8 @@ if (!function_exists('chamelearn_ajax_mark_section_completed')) {
         
         global $wpdb;
         $existing = $wpdb->get_row($wpdb->prepare(
-            "SELECT completed_sections, section_scores FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND lesson_id = %d AND subject_id = %d", 
-            $user_id, $lesson_id, $subject_id
+            "SELECT completed_sections, section_scores FROM {$wpdb->prefix}sm_student_progress WHERE user_id = %d AND learner_id = %d AND lesson_id = %d AND subject_id = %d", 
+            $user_id, $learner_id, $lesson_id, $subject_id
         ), ARRAY_A);
         
         $completed_sections = [];
@@ -274,14 +311,14 @@ if (!function_exists('chamelearn_ajax_mark_section_completed')) {
                     'completed_sections' => wp_json_encode($completed_sections),
                     'section_scores' => wp_json_encode($section_scores),
                     'last_accessed' => current_time('mysql')
-                ], ['user_id' => $user_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id], ['%s', '%s', '%s'], ['%d', '%d', '%d']);
+                ], ['user_id' => $user_id, 'learner_id' => $learner_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id], ['%s', '%s', '%s'], ['%d', '%d', '%d', '%d']);
             } else {
                 $wpdb->insert($wpdb->prefix . 'sm_student_progress', [
-                    'user_id' => $user_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id,
+                    'user_id' => $user_id, 'learner_id' => $learner_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id,
                     'completed_sections' => wp_json_encode($completed_sections),
                     'section_scores' => wp_json_encode($section_scores),
                     'last_accessed' => current_time('mysql')
-                ], ['%d', '%d', '%d', '%s', '%s', '%s']);
+                ], ['%d', '%d', '%d', '%d', '%s', '%s', '%s']);
             }
             
             wp_send_json_success([
@@ -307,6 +344,7 @@ if (!function_exists('chamelearn_ajax_mark_section_completed')) {
         ]);
     }
     add_action('wp_ajax_chamelearn_mark_section_completed', 'chamelearn_ajax_mark_section_completed');
+    add_action('wp_ajax_nopriv_chamelearn_mark_section_completed', 'chamelearn_ajax_mark_section_completed');
     }
 
 if (!function_exists('chamelearn_ajax_save_exercise_score')) {
@@ -316,7 +354,8 @@ if (!function_exists('chamelearn_ajax_save_exercise_score')) {
             wp_send_json_error(['message' => __('Invalid security token.', 'chameflow-ai')], 403);
         }
         $user_id = get_current_user_id();
-        if (!$user_id) {
+        $learner_id = function_exists('chamelearn_current_learner_id') ? chamelearn_current_learner_id() : 0;
+        if (!$user_id && !$learner_id) {
             wp_send_json_error(['message' => __('You must be logged in.', 'chameflow-ai')]);
         }
         
@@ -359,8 +398,8 @@ if (!function_exists('chamelearn_ajax_save_exercise_score')) {
         }
         
         $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM {$wpdb->prefix}sm_exercise_scores WHERE session_id = %s AND user_id = %d",
-            $session_id, $user_id
+            "SELECT id FROM {$wpdb->prefix}sm_exercise_scores WHERE session_id = %s AND user_id = %d AND learner_id = %d",
+            $session_id, $user_id, $learner_id
         ));
         if ($existing) {
             wp_send_json_success(['message' => __('Score already recorded for this exercise session.', 'chameflow-ai')]);
@@ -368,13 +407,14 @@ if (!function_exists('chamelearn_ajax_save_exercise_score')) {
         }
 
         $previous_attempts = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$wpdb->prefix}sm_exercise_scores WHERE user_id = %d AND lesson_id = %d AND subject_id = %d",
-            $user_id, $lesson_id, $subject_id
+            "SELECT COUNT(*) FROM {$wpdb->prefix}sm_exercise_scores WHERE user_id = %d AND learner_id = %d AND lesson_id = %d AND subject_id = %d",
+            $user_id, $learner_id, $lesson_id, $subject_id
         ));
         $is_first_attempt = $previous_attempts > 0 ? 0 : 1;
         
         $result = $wpdb->insert("{$wpdb->prefix}sm_exercise_scores", [
             'user_id' => $user_id, 
+            'learner_id' => $learner_id,
             'session_id' => $session_id, 
             'lesson_id' => $lesson_id, 
             'subject_id' => $subject_id,
@@ -386,7 +426,7 @@ if (!function_exists('chamelearn_ajax_save_exercise_score')) {
             'answers' => wp_json_encode($score_data['answers'] ?? []),
             'completed_at' => current_time('mysql'), 
             'is_first_attempt' => $is_first_attempt
-        ], ['%d', '%s', '%d', '%d', '%s', '%d', '%d', '%d', '%d', '%s', '%s', '%d']);
+        ], ['%d', '%d', '%s', '%d', '%d', '%s', '%d', '%d', '%d', '%d', '%s', '%s', '%d']);
         
         if ($result) {
             chamelearn_update_student_progress($user_id, $lesson_id, $subject_id);
@@ -401,6 +441,7 @@ if (!function_exists('chamelearn_ajax_save_exercise_score')) {
         }
     }
     add_action('wp_ajax_chamelearn_save_exercise_score', 'chamelearn_ajax_save_exercise_score');
+    add_action('wp_ajax_nopriv_chamelearn_save_exercise_score', 'chamelearn_ajax_save_exercise_score');
     }
 
 if (!function_exists('chamelearn_get_lesson_student_count')) {
@@ -415,6 +456,11 @@ if (!function_exists('chamelearn_get_lesson_student_count')) {
         
         if (!$lesson_id) {
             wp_send_json_error(['message' => __('Lesson ID is required.', 'chameflow-ai')]);
+        }
+
+        // Only the lesson's own teacher (or a site admin) reads its numbers.
+        if (class_exists('ChameLearn_LMS_Access') && !ChameLearn_LMS_Access::user_teaches_lesson(get_current_user_id(), $lesson_id)) {
+            wp_send_json_error(['message' => __('This lesson is not yours to read.', 'chameflow-ai')], 403);
         }
         
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -466,17 +512,24 @@ if (!function_exists('chamelearn_get_lesson_top_students')) {
             // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter
             wp_send_json_error(['message' => __('Lesson ID is required.', 'chameflow-ai')]);
         }
+
+        // Student names and email addresses leave the server only to the lesson's own teacher.
+        if (class_exists('ChameLearn_LMS_Access') && !ChameLearn_LMS_Access::user_teaches_lesson(get_current_user_id(), $lesson_id)) {
+            wp_send_json_error(['message' => __('This lesson is not yours to read.', 'chameflow-ai')], 403);
+        }
         
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
         $where_subject = $subject_id ? $wpdb->prepare(" AND s.subject_id = %d", $subject_id) : "";
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
         
+        // The phpcs ignore below belongs outside the SQL string: pasted inside it, it made the
+        // query a syntax error, and this endpoint answered every caller with an empty list.
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
         $students = $wpdb->get_results($wpdb->prepare("
             SELECT u.ID, u.display_name, u.user_email, COUNT(s.id) as attempts,
                    ROUND(AVG(s.score_percentage), 2) as average_score, MAX(s.score_percentage) as best_score, SUM(s.xp_earned) as total_xp
             FROM {$wpdb->users} u
             JOIN {$wpdb->prefix}sm_exercise_scores s ON u.ID = s.user_id
-            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
             WHERE s.lesson_id = %d AND s.is_first_attempt = 1" . $where_subject . "
             GROUP BY u.ID ORDER BY average_score DESC, total_xp DESC LIMIT %d",
             $lesson_id, $limit
@@ -767,6 +820,8 @@ if (!function_exists('chamelearn_get_subject_students')) {
                 $student['grade_class'] = 'grade-needs-work'; 
             }
         }
-        return $students ?: [];
+        return (class_exists('ChameLearn_LMS_Bridge') && method_exists('ChameLearn_LMS_Bridge', 'merge_course_students'))
+            ? ChameLearn_LMS_Bridge::merge_course_students((int)$subject_id, $students ?: [])
+            : ($students ?: []);
     }
 }

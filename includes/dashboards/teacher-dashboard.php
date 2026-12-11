@@ -17,6 +17,8 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
         $categories = function_exists('chamelearn_get_lms_categories') ? chamelearn_get_lms_categories() : array();
         $active_lms = function_exists('chamelearn_get_active_lms_name') ? chamelearn_get_active_lms_name() : 'WordPress';
         $lms_icon = function_exists('chamelearn_get_active_lms_icon') ? chamelearn_get_active_lms_icon() : 'fa-folder';
+        // No LMS on this site: courses are rows this plugin owns, not posts in another plugin.
+        $is_native_lms = class_exists('ChameLearn_LMS_Bridge') && (ChameLearn_LMS_Bridge::get_adapter() instanceof ChameLearn_NativeWP_Adapter);
         
         // Final protection layer: prevent duplicate subjects in array before display
         $unique_subjects = array();
@@ -36,26 +38,33 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
             
             $avg_lesson_progress = 0;
             $avg_exercise_success_rate = 0;
+            $student_avgs = array();
+            $total_sections_all = 0;
+            $completed_sections_all = 0;
+            $lessons = array();
             
+            // The published lessons of this subject are needed for every kind of student, so this
+            // query runs whether or not there are WordPress users on the roster.
+            global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional dashboard query on plugin-owned tables.
+            $lessons = $wpdb->get_results($wpdb->prepare(
+                "SELECT l.id, COUNT(DISTINCT i.logical_key) as total_sections
+                 FROM {$wpdb->prefix}sm_lessons l
+                 LEFT JOIN {$wpdb->prefix}sm_interactions i ON l.id = i.lesson_id
+                 WHERE l.subject_id = %d AND l.status = 'published'
+                 GROUP BY l.id",
+                $subject_id
+            ), ARRAY_A);
+
             if (!empty($students)) {
-                global $wpdb;
-                
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional dashboard query on plugin-owned tables.
-                $lessons = $wpdb->get_results($wpdb->prepare(
-                    "SELECT l.id, COUNT(DISTINCT i.logical_key) as total_sections
-                     FROM {$wpdb->prefix}sm_lessons l
-                     LEFT JOIN {$wpdb->prefix}sm_interactions i ON l.id = i.lesson_id
-                     WHERE l.subject_id = %d AND l.status = 'published'
-                     GROUP BY l.id",
-                    $subject_id
-                ), ARRAY_A);
-                
-                $total_sections_all = 0;
-                $completed_sections_all = 0;
                 $total_student_scores = 0;
                 $total_student_attempts = 0;
                 
+                $student_avgs = array();
                 foreach ($students as $student) {
+                    // Every student on the roster is in the denominator of the completion rate, so the
+                    // number matches the rows a teacher can see: a student who has not started yet
+                    // counts as 0 of their lessons rather than being dropped from the sum.
                     foreach ($lessons as $lesson) {
                         $total_sections = max(1, (int)$lesson['total_sections']);
                         $total_sections_all += $total_sections;
@@ -84,24 +93,99 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                     ), ARRAY_A);
                     
                     if ($student_scores && $student_scores['attempt_count'] > 0) {
+                        $student_avgs[] = (float)$student_scores['avg_score'];
                         $total_student_scores += (float)$student_scores['avg_score'] * $student_scores['attempt_count'];
                         $total_student_attempts += $student_scores['attempt_count'];
                     }
                 }
                 
-                $avg_lesson_progress = $total_sections_all > 0 ? round(($completed_sections_all / $total_sections_all) * 100) : 0;
-                $avg_exercise_success_rate = $total_student_attempts > 0 ? round($total_student_scores / $total_student_attempts) : 0;
+                $subject['scored_students'] = count($student_avgs);
+                $subject['average_score_scored'] = count($student_avgs) > 0 ? (int)round(array_sum($student_avgs) / count($student_avgs)) : 0;
             }
             
+            // Standalone learners are students of this subject too: their scores feed the same
+            // average, or the card reads "no student has scored" beside rows that did.
+            if (function_exists('chamelearn_standalone_active') && chamelearn_standalone_active()) {
+                global $wpdb;
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional read on ChameFlow AI-owned tables.
+                $learner_avgs = $wpdb->get_col($wpdb->prepare(
+                    "SELECT AVG(score_percentage) FROM {$wpdb->prefix}sm_exercise_scores
+                     WHERE subject_id = %d AND learner_id > 0 AND is_first_attempt = 1
+                     GROUP BY learner_id",
+                    $subject_id
+                ));
+                foreach ((array) $learner_avgs as $learner_avg) {
+                    $student_avgs[] = (float) $learner_avg;
+                }
+                if (!empty($student_avgs)) {
+                    $subject['scored_students'] = count($student_avgs);
+                    $subject['average_score_scored'] = (int) round(array_sum($student_avgs) / count($student_avgs));
+                }
+
+                /*
+                 * Signed-out learners write their section progress against learner_id, so the loop above
+                 * over WordPress users never saw them and the card said 0% section completion next to a
+                 * table where those same learners had finished exercises. Same denominators, same lessons,
+                 * one extra reader of the progress table.
+                 */
+                if (!empty($lessons)) {
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional read on ChameFlow AI-owned tables.
+                    $learner_ids = $wpdb->get_col($wpdb->prepare(
+                        "SELECT DISTINCT learner_id FROM (
+                            SELECT learner_id FROM {$wpdb->prefix}sm_exercise_scores WHERE subject_id = %d AND learner_id > 0
+                            UNION
+                            SELECT learner_id FROM {$wpdb->prefix}sm_student_progress WHERE subject_id = %d AND learner_id > 0
+                        ) AS standalone_learners",
+                        $subject_id, $subject_id
+                    ));
+                    foreach ((array) $learner_ids as $learner_id) {
+                        foreach ($lessons as $lesson) {
+                            $total_sections = max(1, (int)$lesson['total_sections']);
+                            $total_sections_all += $total_sections;
+                            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional dashboard query on plugin-owned tables.
+                            $progress = $wpdb->get_row($wpdb->prepare(
+                                "SELECT completed_sections FROM {$wpdb->prefix}sm_student_progress
+                                 WHERE learner_id = %d AND lesson_id = %d AND subject_id = %d",
+                                (int)$learner_id, $lesson['id'], $subject_id
+                            ), ARRAY_A);
+                            if ($progress && !empty($progress['completed_sections'])) {
+                                $completed_list = json_decode($progress['completed_sections'], true);
+                                if (is_array($completed_list)) {
+                                    $completed_sections_all += min(count($completed_list), $total_sections);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Both aggregates are computed once, after every kind of student has been counted, so the
+            // strip cannot disagree with the table underneath it.
+            $avg_lesson_progress = $total_sections_all > 0 ? round(($completed_sections_all / $total_sections_all) * 100) : 0;
+            $avg_exercise_success_rate = count($student_avgs) > 0 ? round(array_sum($student_avgs) / count($student_avgs)) : 0;
             $subject['students'] = $students;
             $subject['students_count'] = count($students);
+            // On a site with no LMS the students are this plugin's own learners, so the card must
+            // count them too or it says zero next to a panel listing three.
+            if (function_exists('chamelearn_standalone_active') && chamelearn_standalone_active()) {
+                global $wpdb;
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional read on ChameFlow AI-owned tables.
+                $subject['students_count'] += (int) $wpdb->get_var($wpdb->prepare(
+                    "SELECT COUNT(DISTINCT learner_id) FROM (
+                        SELECT learner_id FROM {$wpdb->prefix}sm_exercise_scores WHERE subject_id = %d AND learner_id > 0
+                        UNION
+                        SELECT learner_id FROM {$wpdb->prefix}sm_student_progress WHERE subject_id = %d AND learner_id > 0
+                    ) AS standalone_learners",
+                    $subject_id, $subject_id
+                ));
+            }
             $subject['avg_lesson_progress'] = min(100, $avg_lesson_progress);
             $subject['avg_exercise_success_rate'] = min(100, $avg_exercise_success_rate);
             
             $subjects_detailed[] = $subject;
         }
         ?>
-        <div class="chamelearn-dashboard sm-teacher-dashboard">
+        <div class="chamelearn-dashboard sm-teacher-dashboard clds" data-intensity="quiet">
             <div class="chamelearn-dashboard-header">
                 <div class="chamelearn-header-content">
                     <h1><i class="fa-solid fa-chalkboard-user"></i> <?php esc_html_e('Teacher Dashboard', 'chameflow-ai'); ?></h1>
@@ -138,10 +222,8 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                     <div class="sm-stat-card">
                         <div class="sm-stat-icon"><i class="fa-solid fa-chart-line"></i></div>
                         <div class="sm-stat-info">
-                            <div class="sm-stat-number"><?php
-// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
- echo round($stats['average_score'] ?? 0); ?>%</div>
-                            <div class="sm-stat-label"><?php esc_html_e('Average Score', 'chameflow-ai'); ?></div>
+                            <div class="sm-stat-number"><?php echo intval($stats['scored_students'] ?? 0) > 0 ? esc_html(round($stats['average_score'] ?? 0) . '%') : '&ndash;'; ?></div>
+                            <div class="sm-stat-label"><?php /* translators: %d: number of students who have scored */ echo intval($stats['scored_students'] ?? 0) > 0 ? esc_html(sprintf(_n('Average Score (%d student)', 'Average Score (%d students)', intval($stats['scored_students']), 'chameflow-ai'), intval($stats['scored_students']))) : esc_html__('Average Score (nobody scored yet)', 'chameflow-ai'); ?></div>
                         </div>
                     </div>
                 </div>
@@ -153,7 +235,7 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                     <div>
                         <strong><?php
 /* translators: %s: placeholder values */
- esc_html_e('Note:', 'chameflow-ai'); ?></strong> <?php printf(esc_html__('Subjects are managed via %s. Add subjects there, then come back here to add interactive ChameFlow AI lessons inside them.', 'chameflow-ai'), '<strong>' . esc_html($active_lms) . '</strong>'); ?>
+ esc_html_e('Note:', 'chameflow-ai'); ?></strong> <?php if ($is_native_lms) { esc_html_e('Courses and their lessons live in ChameFlow AI. Create your first course from New Lesson.', 'chameflow-ai'); } else { printf(esc_html__('Subjects are managed via %s. Add subjects there, then come back here to add interactive ChameFlow AI lessons inside them.', 'chameflow-ai'), '<strong>' . esc_html($active_lms) . '</strong>'); } ?>
                     </div>
                 </div>
                 
@@ -161,6 +243,7 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                     <div class="sm-section-header">
                         <h2><i class="fa-solid fa-book-open"></i> <?php esc_html_e('Subjects with ChameFlow AI Lessons', 'chameflow-ai'); ?></h2>
                         <div class="sm-section-actions">
+                            <?php if (!$is_native_lms): ?>
                             <a href="<?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo esc_url(admin_url('post-new.php?post_type=' . (function_exists('chamelearn_get_course_post_type') ? chamelearn_get_course_post_type() : 'post'))); ?>" class="chamelearn-btn chamelearn-btn-secondary" target="_blank">
@@ -168,6 +251,7 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
 /* translators: %s: placeholder values */
  printf(esc_html__('Create Subject in %s', 'chameflow-ai'), esc_html($active_lms)); ?>
                             </a>
+                            <?php endif; ?>
                             <button type="button" class="chamelearn-btn chamelearn-btn-primary" onclick="smOpenCreateLessonModal()"><i class="fa-solid fa-plus"></i> <?php esc_html_e('New Lesson', 'chameflow-ai'); ?></button>
                         </div>
                     </div>
@@ -185,7 +269,7 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                         <?php if (empty($subjects_detailed)): ?>
                             <div class="sm-empty-state"><i class="fa-solid fa-inbox"></i><h3><?php
 /* translators: %s: placeholder values */
- esc_html_e('No subjects yet', 'chameflow-ai'); ?></h3><p><?php printf(esc_html__('Create a new subject in %s then add ChameFlow AI lessons to it', 'chameflow-ai'), '<strong>' . esc_html($active_lms) . '</strong>'); ?></p></div>
+ esc_html_e('No subjects yet', 'chameflow-ai'); ?></h3><p><?php if ($is_native_lms) { esc_html_e('Choose New Lesson, name your first course there, and your lessons will appear here.', 'chameflow-ai'); } else { printf(esc_html__('Create a new subject in %s then add ChameFlow AI lessons to it', 'chameflow-ai'), '<strong>' . esc_html($active_lms) . '</strong>'); } ?></p></div>
                         <?php else: ?>
                             <?php foreach ($subjects_detailed as $subject): 
                                 $subject_categories = function_exists('chamelearn_get_subject_categories') ? chamelearn_get_subject_categories($subject['id']) : '';
@@ -205,43 +289,44 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                                     <?php endif; ?>
                                     
                                     <div class="sm-subject-details" style="margin-bottom: 15px;">
-                                        <div class="sm-detail"><span class="sm-detail-label"><i class="fa-solid fa-users"></i> <?php esc_html_e('Students', 'chameflow-ai'); ?></span><span class="sm-detail-value" style="color: #6a11cb; font-weight: 700;"><?php echo intval($subject['students_count']); ?></span></div>
+                                        <div class="sm-detail"><span class="sm-detail-label"><i class="fa-solid fa-users"></i> <?php esc_html_e('Students', 'chameflow-ai'); ?></span><span class="sm-detail-value" style="color: var(--clds-violet-edge); font-weight: 700;"><?php echo intval($subject['students_count']); ?></span></div>
                                         <div class="sm-detail"><span class="sm-detail-label"><i class="fa-solid fa-video"></i> <?php esc_html_e('Lessons', 'chameflow-ai'); ?></span><span class="sm-detail-value"><?php echo intval($subject['lessons_count'] ?? 0); ?></span></div>
-                                        <div class="sm-detail"><span class="sm-detail-label"><i class="fa-solid fa-chart-line"></i> <?php esc_html_e('Average', 'chameflow-ai'); ?></span><span class="sm-detail-value"><?php echo intval($subject['average_score'] ?? 0); ?>%</span></div>
+                                        <div class="sm-detail"><span class="sm-detail-label"><i class="fa-solid fa-chart-line"></i> <?php esc_html_e('Average', 'chameflow-ai'); ?></span><span class="sm-detail-value"><?php echo intval($subject['scored_students'] ?? 0) > 0 ? intval($subject['average_score_scored'] ?? 0) . '%' : '&ndash;'; ?></span></div>
                                     </div>
+                                    <div style="font-size: var(--clds-fs-xs); color: var(--cl-ink-3); margin-top: -4px; margin-bottom: 12px;"><i class="fa-solid fa-info-circle"></i> <?php /* translators: %d: number of students who have scored in this subject */ echo intval($subject['scored_students'] ?? 0) > 0 ? esc_html(sprintf(_n('Average is the mean of the %d student who has scored', 'Average is the mean of the %d students who have scored', intval($subject['scored_students']), 'chameflow-ai'), intval($subject['scored_students']))) : esc_html__('Average is empty: no student has scored in this subject yet', 'chameflow-ai'); ?></div>
                                     
                                     <div style="margin-bottom: 10px;">
-                                        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: #4a5568;">
+                                        <div style="display: flex; justify-content: space-between; font-size: var(--clds-fs-sm); margin-bottom: 5px; color: var(--clds-ink-2);">
                                             <span><i class="fa-solid fa-book"></i> <?php esc_html_e('Student Lesson Completion', 'chameflow-ai'); ?></span>
-                                            <span style="color: #6a11cb; font-weight: 600;"><?php echo intval($subject['avg_lesson_progress']); ?>%</span>
+                                            <span style="color: var(--clds-violet-edge); font-weight: 600;"><?php echo intval($subject['avg_lesson_progress']); ?>%</span>
                                         </div>
                                         <div class="sm-progress-bar" style="height: 8px;"><div class="sm-progress-fill lesson-progress" style="width: <?php echo intval($subject['avg_lesson_progress']); ?>%;"></div></div>
-                                        <div style="font-size: 11px; color: #718096; margin-top: 3px;"><i class="fa-solid fa-info-circle"></i> <?php esc_html_e('Section completion rate', 'chameflow-ai'); ?></div>
+                                        <div style="font-size: var(--clds-fs-xs); color: var(--clds-ink-3); margin-top: 3px;"><i class="fa-solid fa-info-circle"></i> <?php /* translators: %d: number of students on this subject */ echo esc_html(sprintf(_n('ChameLearn section completion across all %d student on this subject', 'ChameLearn section completion across all %d students on this subject', intval($subject['students_count'] ?? count($students)), 'chameflow-ai'), intval($subject['students_count'] ?? count($students)))); ?></div>
                                     </div>
                                     
                                     <div style="margin-bottom: 10px;">
-                                        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: #4a5568;">
+                                        <div style="display: flex; justify-content: space-between; font-size: var(--clds-fs-sm); margin-bottom: 5px; color: var(--clds-ink-2);">
                                             <span><i class="fa-solid fa-trophy"></i> <?php esc_html_e('Student Exercise Success Rate', 'chameflow-ai'); ?></span>
-                                            <span style="color: #10b981; font-weight: 600;"><?php echo intval($subject['avg_exercise_success_rate']); ?>%</span>
+                                            <span style="color: var(--clds-ok-text); font-weight: 600;"><?php echo intval($subject['avg_exercise_success_rate']); ?>%</span>
                                         </div>
                                         <div class="sm-progress-bar" style="height: 8px;"><div class="sm-progress-fill exercise-progress" style="width: <?php echo intval($subject['avg_exercise_success_rate']); ?>%;"></div></div>
-                                        <div style="font-size: 11px; color: #718096; margin-top: 3px;"><i class="fa-solid fa-info-circle"></i> <?php esc_html_e('Average student scores', 'chameflow-ai'); ?></div>
+                                        <div style="font-size: var(--clds-fs-xs); color: var(--clds-ink-3); margin-top: 3px;"><i class="fa-solid fa-info-circle"></i> <?php esc_html_e('Average student scores', 'chameflow-ai'); ?></div>
                                     </div>
                                     
                                     <?php if (!empty($subject['students']) && count($subject['students']) > 0): ?>
-                                    <div style="margin-top: 15px; padding: 10px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
-                                        <div style="font-size: 12px; font-weight: 600; color: #4a5568; margin-bottom: 8px;"><i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> <?php esc_html_e('Top Students', 'chameflow-ai'); ?></div>
+                                    <div style="margin-top: 15px; padding: 10px; background: var(--clds-track); border-radius: 10px; border: 1px solid var(--clds-line);">
+                                        <div style="font-size: var(--clds-fs-sm); font-weight: 600; color: var(--clds-ink-2); margin-bottom: 8px;"><i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> <?php esc_html_e('Top Students', 'chameflow-ai'); ?></div>
                                         <?php 
                                         $top_students = array_slice($subject['students'], 0, 3);
                                         foreach ($top_students as $idx => $top_student): 
                                         ?>
-                                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px;">
-                                                <span style="color: #2d3748;"><strong style="color: #667eea;">#<?php
+                                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: var(--clds-fs-xs); margin-bottom: 4px;">
+                                                <span style="color: #2d3748;"><strong style="color: var(--clds-violet);">#<?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo $idx + 1; ?></strong> <?php echo esc_html($top_student['display_name']); ?></span>
                                                 <span style="color: <?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
- echo esc_attr($top_student['grade_color']); ?>; font-weight: 600;"><?php echo round($top_student['average_score']); ?>%</span>
+ echo esc_attr($top_student['grade_color']); ?>; font-weight: 600;"><?php echo intval($top_student['exercise_count'] ?? 0) > 0 ? round($top_student['average_score']) . '%' : esc_html__('Not scored', 'chameflow-ai'); ?></span>
                                             </div>
                                         <?php endforeach; ?>
                                     </div>
@@ -254,9 +339,11 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                     </div>
                 </div>
                 
+                <?php // The student roster moved to the plugin's settings screen; the dashboard keeps the numbers and the subject cards. ?>
+                
                 <div class="sm-section">
                     <h2><i class="fa-solid fa-diagram-project"></i> <?php esc_html_e('Mind Maps', 'chameflow-ai'); ?></h2>
-                    <div class="sm-mindmap-teaser" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;background:#f8fafc;border:2px dashed #cbd5e1;border-radius:16px;">
+                    <div class="sm-mindmap-teaser" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;background:var(--clds-track);border:2px dashed #cbd5e1;border-radius:16px;">
                         <div>
                             <p style="margin:0 0 6px;font-weight:700;color:#0f172a;"><?php esc_html_e('Turn a lesson into a visual mind map', 'chameflow-ai'); ?></p>
                             <p style="margin:0;font-size:13px;color:#64748b;"><?php esc_html_e('Mind maps are available in ChameLearn Pro.', 'chameflow-ai'); ?></p>
@@ -275,12 +362,12 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                                 $completion_rate = intval($student['lesson_completion_rate'] ?? 0);
                                 $avg = (float)($student['average_score'] ?? 0);
                                 
-                                $grade = __('Not started', 'chameflow-ai'); $grade_color = '#94a3b8';
-                                if ($avg >= 90) { $grade = __('Excellent', 'chameflow-ai'); $grade_color = '#10b981'; }
-                                elseif ($avg >= 80) { $grade = __('Very Good', 'chameflow-ai'); $grade_color = '#3b82f6'; }
-                                elseif ($avg >= 70) { $grade = __('Good', 'chameflow-ai'); $grade_color = '#8b5cf6'; }
+                                $grade = __('Not scored', 'chameflow-ai'); $grade_color = 'var(--clds-ink-3)';
+                                if ($avg >= 90) { $grade = __('Excellent', 'chameflow-ai'); $grade_color = 'var(--clds-ok-text)'; }
+                                elseif ($avg >= 80) { $grade = __('Very Good', 'chameflow-ai'); $grade_color = 'var(--clds-violet)'; }
+                                elseif ($avg >= 70) { $grade = __('Good', 'chameflow-ai'); $grade_color = 'var(--clds-violet)'; }
                                 elseif ($avg >= 60) { $grade = __('Pass', 'chameflow-ai'); $grade_color = '#f59e0b'; }
-                                elseif ($avg > 0) { $grade = __('Needs improvement', 'chameflow-ai'); $grade_color = '#ef4444'; }
+                                elseif ($avg > 0) { $grade = __('Needs improvement', 'chameflow-ai'); $grade_color = 'var(--clds-bad-text)'; }
                             ?>
                                 <div class="sm-student-card" style="border-right: 4px solid <?php echo esc_attr($grade_color); ?>;">
                                     <div class="sm-rank" style="background: <?php
@@ -294,20 +381,20 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo esc_html($student['user_email']); ?></div>
                                         <div style="margin-top: 8px;">
-                                            <span style="background: <?php echo esc_attr($grade_color); ?>20; color: <?php echo esc_attr($grade_color); ?>; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;"><?php echo esc_html($grade); ?></span>
+                                            <span style="background: <?php echo esc_attr($grade_color); ?>20; color: <?php echo esc_attr($grade_color); ?>; padding: 4px 10px; border-radius: 12px; font-size: var(--clds-fs-xs); font-weight: 600;"><?php echo esc_html($grade); ?></span>
                                         </div>
                                     </div>
                                     <div class="sm-student-stats">
                                         <div class="sm-stat"><span class="sm-stat-value" style="color: <?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
- echo esc_attr($grade_color); ?>;"><?php echo round($student['average_score']); ?>%</span><span class="sm-stat-label"><?php esc_html_e('Average', 'chameflow-ai'); ?></span></div>
+ echo esc_attr($grade_color); ?>;"><?php echo intval($student['total_exercises']) > 0 ? round($student['average_score']) . '%' : '&ndash;'; ?></span><span class="sm-stat-label"><?php esc_html_e('Average', 'chameflow-ai'); ?></span></div>
                                         <div class="sm-stat"><span class="sm-stat-value"><?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo intval($student['total_exercises']); ?></span><span class="sm-stat-label"><?php echo _n('Exercise', 'Exercises', intval($student['total_exercises']), 'chameflow-ai'); ?></span></div>
                                         <div class="sm-stat"><span class="sm-stat-value"><?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo intval($student['total_xp']); ?></span><span class="sm-stat-label">XP</span></div>
-                                        <div class="sm-stat"><span class="sm-stat-value" style="color: #6a11cb;"><?php
+                                        <div class="sm-stat"><span class="sm-stat-value" style="color: var(--clds-violet-edge);"><?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
  echo $completion_rate; ?>%</span><span class="sm-stat-label"><?php esc_html_e('Lesson Progress', 'chameflow-ai'); ?></span></div>
                                     </div>
@@ -321,7 +408,7 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
             </div>
         </div>
         
-        <div id="smAddLessonModal" class="chamelearn-modal">
+        <div id="smAddLessonModal" class="chamelearn-modal clds">
             <div class="chamelearn-modal-content">
                 <h3><i class="fa-solid fa-video"></i> <?php esc_html_e('Add New ChameFlow AI Lesson', 'chameflow-ai'); ?></h3>
                 <input type="hidden" id="smLessonSubjectId">
@@ -330,6 +417,12 @@ if (!function_exists('chamelearn_render_teacher_dashboard')) {
                     <label for="smLessonSubjectSelect"><?php esc_html_e('Course', 'chameflow-ai'); ?> *</label>
                     <select id="smLessonSubjectSelect" class="sm-input"><option value=""><?php esc_html_e('Loading courses...', 'chameflow-ai'); ?></option></select>
                     <p class="sm-hint" id="smLessonCourseHint" style="display:none;"></p>
+                </div>
+                <div class="sm-form-group" id="smNewCourseGroup" style="display:none;">
+                    <label for="smNewCourseName"><?php esc_html_e('Course name', 'chameflow-ai'); ?> *</label>
+                    <input type="text" id="smNewCourseName" class="sm-input" placeholder="<?php echo esc_attr__('e.g. Biology 101', 'chameflow-ai'); ?>">
+                    <p class="sm-hint" id="smNewCourseHint"><?php esc_html_e('You have no courses yet. Name one here and ChameFlow AI will create it, no other plugin needed.', 'chameflow-ai'); ?></p>
+                    <button type="button" class="chamelearn-btn chamelearn-btn-ghost" id="smNewCourseCreate" onclick="smCreateNativeCourse(this)"><i class="fa-solid fa-plus"></i> <?php esc_html_e('Create course', 'chameflow-ai'); ?></button>
                 </div>
                 <div class="sm-form-group"><label><?php esc_html_e('Lesson Title', 'chameflow-ai'); ?> *</label><input type="text" id="smNewLessonTitle" placeholder="<?php echo esc_attr__('Enter lesson title', 'chameflow-ai'); ?>" class="sm-input"></div>
                 <div class="sm-form-group"><label><?php esc_html_e('Video URL (YouTube / Vimeo / Local) - Optional', 'chameflow-ai'); ?></label><input type="url" id="smNewLessonVideo" placeholder="https://youtube.com/watch?v=..." class="sm-input"></div>

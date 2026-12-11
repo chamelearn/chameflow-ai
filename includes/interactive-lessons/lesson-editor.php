@@ -113,29 +113,6 @@ add_action('wp_ajax_chameflow_detach_lesson_file', 'chamelearn_detach_lesson_fil
 // ================================================
 // Save individual section (secured and fixed to prevent JSON corruption)
 // ================================================
-if (!function_exists('chamelearn_collapse_duplicate_interactions')) {
-    /**
-     * One row per section per lesson. Every reader and the save path agree on the newest
-     * row by id, so older copies of the same section are deleted here instead of being
-     * left to reappear if the newest row is ever removed.
-     */
-    function chamelearn_collapse_duplicate_interactions($lesson_id, $logical_key) {
-        global $wpdb;
-        $table = $wpdb->prefix . 'sm_interactions';
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-        $newest = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM $table WHERE lesson_id = %d AND logical_key = %s ORDER BY id DESC LIMIT 1",
-            $lesson_id, $logical_key
-        ));
-        if (!$newest) return 0;
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-        return (int) $wpdb->query($wpdb->prepare(
-            "DELETE FROM $table WHERE lesson_id = %d AND logical_key = %s AND id <> %d",
-            $lesson_id, $logical_key, $newest
-        ));
-    }
-}
-
 function chamelearn_save_interaction() {
     if (!chamelearn_verify_teacher_access()) return;
     if (!wp_verify_nonce(isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '', 'chamelearn_nonce')) {
@@ -176,6 +153,12 @@ function chamelearn_save_interaction() {
     $logical_key = sanitize_text_field(wp_unslash($_POST['logical_key'] ?? ''));
     $type = sanitize_text_field(wp_unslash($_POST['type'] ?? ''));
 
+    // Refuse a section the editor cannot render: writing one used to break every later open of
+    // the lesson, because the reader had no branch for it.
+    if (!chamelearn_is_known_stored_key($logical_key)) {
+        wp_send_json_error(['message' => __('Unknown lesson section.', 'chameflow-ai')], 400);
+    }
+
     // Core fix: check if logical_key contains 'exercises'
     if (strpos($logical_key, 'exercises') !== false) {
         // If it's an exercises section, verify it's valid JSON and save as-is
@@ -202,6 +185,7 @@ function chamelearn_save_interaction() {
     $subject_id = $actual_subject_id ? $actual_subject_id : $provided_subject_id;
 
     if ($lesson_id) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Ownership check on a plugin-owned table with no core API.
         $lesson_owner = (int) $wpdb->get_var($wpdb->prepare(
             "SELECT teacher_id FROM {$wpdb->prefix}sm_lessons WHERE id = %d", $lesson_id
         ));
@@ -216,23 +200,15 @@ function chamelearn_save_interaction() {
 
     $table = $wpdb->prefix . 'sm_interactions';
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-    // The write must land on the row the readers read: the newest row for this lesson and key.
-    // Picking the first match let a save update an old row while every screen kept showing the
-    // newest one, so the teacher saw a success message and nothing changed. The key is
-    // (lesson_id, logical_key) alone: subject_id is derived per writer and older rows carry a
-    // different value, so including it makes the lookup miss and inserts a duplicate instead.
     $existing = $wpdb->get_var($wpdb->prepare(
-        "SELECT id FROM {$wpdb->prefix}sm_interactions WHERE lesson_id = %d AND logical_key = %s ORDER BY id DESC LIMIT 1",
-        $lesson_id, $logical_key
+        "SELECT id FROM {$wpdb->prefix}sm_interactions WHERE lesson_id = %d AND logical_key = %s AND subject_id = %d",
+        $lesson_id, $logical_key, $subject_id
     ));
 
     $current_time = current_time('mysql');
     if ($existing) {
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
         $wpdb->update($table, ['content' => $content, 'updated_at' => $current_time], ['id' => $existing]);
-        if (function_exists('chamelearn_collapse_duplicate_interactions')) {
-            chamelearn_collapse_duplicate_interactions($lesson_id, $logical_key);
-        }
         wp_send_json_success(['message' => __('Updated', 'chameflow-ai'), 'interaction_id' => $existing, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id]);
     } else {
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
@@ -245,9 +221,6 @@ function chamelearn_save_interaction() {
             'created_at' => $current_time,
             'updated_at' => $current_time
         ]);
-        if (function_exists('chamelearn_collapse_duplicate_interactions')) {
-            chamelearn_collapse_duplicate_interactions($lesson_id, $logical_key);
-        }
         wp_send_json_success(['message' => __('Created', 'chameflow-ai'), 'interaction_id' => $wpdb->insert_id, 'lesson_id' => $lesson_id, 'subject_id' => $subject_id]);
     }
 }
@@ -295,6 +268,7 @@ function chamelearn_save_state() {
     ));
     $subject_id = $actual_subject_id ? $actual_subject_id : $provided_subject_id;
 
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Ownership check on a plugin-owned table with no core API.
     $lesson_owner = (int) $wpdb->get_var($wpdb->prepare(
         "SELECT teacher_id FROM {$wpdb->prefix}sm_lessons WHERE id = %d", $lesson_id
     ));
@@ -311,7 +285,9 @@ function chamelearn_save_state() {
     ], ['id' => $lesson_id]);
 
     update_post_meta($lesson_id, '_sm_main_text', $data['main_text']);
-    update_post_meta($lesson_id, '_sm_section_order', $data['section_order']);
+    $order_in = is_array($data['section_order'] ?? null) ? $data['section_order'] : array();
+    $order_safe = array_values(array_filter(array_map('sanitize_text_field', $order_in), 'chamelearn_is_known_section_key'));
+    update_post_meta($lesson_id, '_sm_section_order', $order_safe);
     update_post_meta($lesson_id, '_sm_section_visibility', $data['section_visibility']);
 
     if (!empty($data['file_reference'])) {
@@ -325,19 +301,13 @@ function chamelearn_save_state() {
     }
 
     foreach ($data['sections'] ?? [] as $logical_key => $content) {
+        // Accept the display sections and the stored-only keys; an unknown key would crash the next load.
+        if (!chamelearn_is_known_stored_key((string) $logical_key)) continue;
         // Apply the same smart logic here too
         if (strpos($logical_key, 'exercises') !== false) {
             $decoded = json_decode($content, true);
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                $items_now = (isset($decoded['exercises']) && is_array($decoded['exercises'])) ? $decoded['exercises'] : $decoded;
-                $settings_now = (isset($decoded['settings']) && is_array($decoded['settings'])) ? $decoded['settings'] : null;
-                $items_now = map_deep($items_now, 'sanitize_text_field');
-                if (function_exists('chamelearn_merge_edited_items')) {
-                    $items_now = chamelearn_merge_edited_items($lesson_id, $items_now);
-                }
-                $safe_content = (null === $settings_now)
-                    ? wp_json_encode(array_values($items_now))
-                    : wp_json_encode(['exercises' => array_values($items_now), 'settings' => $settings_now]);
+                $safe_content = wp_json_encode(map_deep($decoded, 'sanitize_text_field'));
             } else {
                 $safe_content = sanitize_textarea_field($content);
             }
@@ -345,39 +315,16 @@ function chamelearn_save_state() {
             $safe_content = wp_kses_post($content);
         }
 
-        /* One row per section per lesson, the same row the readers show.
-           This used to be a REPLACE with a hardcoded type of "custom". The table's only unique
-           key is the auto-increment id, so a REPLACE that carries no id never collides with the
-           row it means to overwrite: it inserts a new one. A section edited once through Save
-           Changes and once through Save Lesson therefore ended up as two rows holding the same
-           text, and every further save added another. This finds the newest row for the lesson
-           and key, updates it in place, keeps the type it already had, and collapses any
-           duplicates an earlier build left behind. */
-        $cl_key = sanitize_text_field($logical_key);
-        $cl_tbl = $wpdb->prefix . 'sm_interactions';
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-        $cl_row = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM $cl_tbl WHERE lesson_id = %d AND logical_key = %s ORDER BY id DESC LIMIT 1",
-            $lesson_id, $cl_key
-        ));
-        if ($cl_row) {
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-            $wpdb->update($cl_tbl, ['content' => $safe_content, 'updated_at' => current_time('mysql')], ['id' => (int) $cl_row]);
-        } else {
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
-            $wpdb->insert($cl_tbl, [
-                'lesson_id' => $lesson_id,
-                'type' => 'custom',
-                'content' => $safe_content,
-                'logical_key' => $cl_key,
-                'subject_id' => $subject_id,
-                'created_at' => current_time('mysql'),
-                'updated_at' => current_time('mysql')
-            ]);
-        }
-        if (function_exists('chamelearn_collapse_duplicate_interactions')) {
-            chamelearn_collapse_duplicate_interactions($lesson_id, $cl_key);
-        }
+        $wpdb->replace($wpdb->prefix . 'sm_interactions', [
+            'lesson_id' => $lesson_id,
+            'type' => 'custom',
+            'content' => $safe_content,
+            'logical_key' => sanitize_text_field($logical_key),
+            'subject_id' => $subject_id,
+            'created_at' => current_time('mysql'),
+            'updated_at' => current_time('mysql')
+        ]);
     }
 
     if (($data['status'] ?? 'draft') === 'published' && $video_url) {
@@ -405,8 +352,47 @@ add_action('wp_ajax_chamelearn_save_state', 'chamelearn_save_state');
 // ================================================
 // Load all lesson sections (added subject_id to response)
 // ================================================
+if (!function_exists('chamelearn_known_section_keys')) {
+    /** The section keys that render as cards in the editor. */
+    function chamelearn_known_section_keys(): array {
+        return array('summary', 'explanation', 'concepts', 'examples', 'questions', 'mindmap', 'exercises');
+    }
+}
+
+if (!function_exists('chamelearn_known_stored_keys')) {
+    /**
+     * Keys that are stored on purpose but never shown as a card. The generator writes these and
+     * the validators read them back, so they must be accepted and must not be dropped.
+     */
+    function chamelearn_known_stored_keys(): array {
+        return array_merge(chamelearn_known_section_keys(), array('facts'));
+    }
+}
+
+if (!function_exists('chamelearn_is_known_section_key')) {
+    function chamelearn_is_known_section_key(string $key): bool {
+        if ($key === '') return false;
+        foreach (chamelearn_known_section_keys() as $known) {
+            if ($key === $known) return true;
+        }
+        // The exercises row has carried suffixes since early builds; keep accepting those.
+        return strpos($key, 'exercises') === 0;
+    }
+}
+
+if (!function_exists('chamelearn_is_known_stored_key')) {
+    function chamelearn_is_known_stored_key(string $key): bool {
+        if (chamelearn_is_known_section_key($key)) return true;
+        return in_array($key, chamelearn_known_stored_keys(), true);
+    }
+}
+
 function chamelearn_load_interactions() {
-    if (!is_user_logged_in()) {
+    // A site with no LMS serves lessons to signed-out students; anywhere else a guest gets nothing.
+    $standalone_guest = !is_user_logged_in()
+        && function_exists('chamelearn_standalone_active')
+        && chamelearn_standalone_active();
+    if (!is_user_logged_in() && !$standalone_guest) {
         wp_send_json_error(['message' => __('You must be logged in.', 'chameflow-ai')], 401);
     }
     if (!wp_verify_nonce(isset($_GET['nonce']) ? sanitize_text_field(wp_unslash($_GET['nonce'])) : '', 'chamelearn_nonce')) {
@@ -422,23 +408,15 @@ function chamelearn_load_interactions() {
         $lesson_id
     ), ARRAY_A);
 
-    // One row per section, newest by id, for the teacher too. The save path updates the
-    // newest row by id, while this list is ordered by created_at and the client unshifts each
-    // row, so a lesson holding two rows for one section displayed the older one: the teacher
-    // saw "Section saved successfully" and the card kept the old text. Picking the row by id
-    // here makes the screen read the row the writer writes.
-    $newest_by_key = array();
-    foreach ($interactions as $row) {
-        $k = (string) ($row['logical_key'] ?? '');
-        if ($k === '') continue;
-        if (!isset($newest_by_key[$k]) || (int) $row['id'] > (int) $newest_by_key[$k]['id']) $newest_by_key[$k] = $row;
-    }
-    $interactions = array_values($newest_by_key);
-
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional CRUD against ChameFlow AI-owned tables.
     $lesson = $wpdb->get_row($wpdb->prepare(
         "SELECT title, status, subject_id, video_url, teacher_id FROM {$wpdb->prefix}sm_lessons WHERE id = %d", $lesson_id
     ), ARRAY_A);
+
+    // A guest may only read a lesson the teacher has published.
+    if ($standalone_guest && (!$lesson || ($lesson['status'] ?? '') !== 'published')) {
+        wp_send_json_error(['message' => __('This lesson is not available.', 'chameflow-ai')], 403);
+    }
 
     $lesson_source = [];
     if (is_user_logged_in() && current_user_can('edit_posts') && $lesson && ((int)($lesson['teacher_id'] ?? 0) === get_current_user_id() || current_user_can('manage_options'))) {
@@ -464,6 +442,7 @@ function chamelearn_load_interactions() {
     ]);
 }
 add_action('wp_ajax_chamelearn_load_interactions', 'chamelearn_load_interactions');
+add_action('wp_ajax_nopriv_chamelearn_load_interactions', 'chamelearn_load_interactions');
 
 // ================================================
 // Find lesson by video ID
