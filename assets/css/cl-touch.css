@@ -1,0 +1,5 @@
+/* ChameFlow AI: minimum 44px touch targets on student controls (additive). */
+.exercise-student-modal :is(button,.duo-btn,.duo-option,.close-integrated,#close-results),
+.chamelearn-student-interface :is(button,.action-btn),
+.sm-fullscreen-section button{min-height:44px;min-width:44px}
+.exercise-student-modal .close-integrated{display:inline-flex;align-items:center;justify-content:center}

@@ -1,0 +1,6 @@
+/* ChameLearn self-hosted Arabic + Latin font. Cairo (SIL OFL 1.1), variable weight 400-700, subset to Arabic and Latin. */
+@font-face{font-family:"Cairo";font-style:normal;font-weight:400 700;font-display:swap;src:url("../fonts/cairo-arabic-latin-var.woff2") format("woff2")}
+/* Zero-specificity so any existing plugin font rule still wins; this only replaces the browser default (Arial) on form controls and unstyled roots. */
+:root{--cl-font:"Cairo","Segoe UI",Tahoma,Arial,sans-serif}
+:where([class^="sm-"],[class*=" sm-"],[class^="chamelearn"],[class*=" chamelearn"],[class^="chame-learn"],[class*=" chame-learn"],[class^="cl-"],[class*=" cl-"],[class^="duo-"],[class*=" duo-"],[class^="exercise-"],[class*=" exercise-"],[class^="mindmap"],[class*=" mindmap"],[class^="clp-"],[class*=" clp-"]){font-family:var(--cl-font)}
+:where([class^="sm-"],[class*=" sm-"],[class^="chamelearn"],[class*=" chamelearn"],[class^="chame-learn"],[class*=" chame-learn"],[class^="cl-"],[class*=" cl-"],[class^="duo-"],[class*=" duo-"],[class^="exercise-"],[class*=" exercise-"],[class^="mindmap"],[class*=" mindmap"],[class^="clp-"],[class*=" clp-"]) :where(button,input,select,textarea){font-family:inherit}

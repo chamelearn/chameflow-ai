@@ -1,0 +1,321 @@
+.chamelearn-dashboard-wrap {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.chamelearn-dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.chamelearn-dashboard-header h1 {
+    margin: 0 0 8px 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.chamelearn-dashboard-subtitle {
+    margin: 0;
+    color: var(--cl-ink-3);
+    font-size: 15px;
+}
+
+.chamelearn-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.chamelearn-btn-primary {
+    background: linear-gradient(135deg, var(--cl-primary-600) 0%, var(--cl-primary-600) 100%);
+    color: var(--cl-surface) !important;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+}
+
+.chamelearn-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.35);
+}
+
+.chamelearn-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.chamelearn-stat-card {
+    background: var(--cl-surface);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--cl-line);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s;
+}
+
+.chamelearn-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.chamelearn-stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cl-surface);
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.stat-icon-blue   { background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); }
+.stat-icon-green  { background: linear-gradient(135deg, var(--cl-success-solid) 0%, var(--cl-success) 100%); }
+.stat-icon-yellow { background: linear-gradient(135deg, var(--cl-xp) 0%, #d97706 100%); }
+.stat-icon-purple { background: linear-gradient(135deg, var(--cl-primary-500) 0%, var(--cl-primary-700) 100%); }
+
+.chamelearn-stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.chamelearn-stat-label {
+    font-size: 13px;
+    color: var(--cl-ink-3);
+    font-weight: 500;
+}
+
+.chamelearn-dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+}
+
+.chamelearn-dashboard-card {
+    background: var(--cl-surface);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--cl-line);
+    overflow: hidden;
+}
+
+.chamelearn-card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--cl-surface-2);
+    background: #fafbfc;
+}
+
+.chamelearn-card-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chamelearn-card-header .dashicons {
+    color: var(--cl-primary-600);
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.chamelearn-card-body {
+    padding: 22px;
+}
+
+.chamelearn-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.chamelearn-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cl-ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--cl-surface-2);
+}
+
+.chamelearn-table td {
+    padding: 12px;
+    font-size: 14px;
+    color: var(--cl-ink-2);
+    border-bottom: 1px solid var(--cl-surface-2);
+}
+
+.chamelearn-table tbody tr:hover {
+    background: var(--cl-bg);
+}
+
+.chamelearn-lesson-title a {
+    color: var(--cl-primary-600);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.chamelearn-lesson-title a:hover {
+    text-decoration: underline;
+}
+
+.chamelearn-status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.chamelearn-status-published {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.chamelearn-status-draft {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.chamelearn-date-cell {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.chamelearn-empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--cl-ink-3);
+}
+
+.chamelearn-empty-state .dashicons {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: var(--cl-line-strong);
+    margin-bottom: 12px;
+}
+
+.chamelearn-empty-hint {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.chamelearn-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.chamelearn-quick-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 12px;
+    background: var(--cl-bg);
+    border: 1px solid var(--cl-line);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--cl-ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.chamelearn-quick-action:hover {
+    background: var(--cl-info-soft);
+    border-color: var(--cl-primary-600);
+    color: var(--cl-primary-600);
+    transform: translateY(-2px);
+}
+
+.chamelearn-quick-action .dashicons {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    color: var(--cl-primary-600);
+}
+
+.chamelearn-card-section {
+    padding-top: 20px;
+    border-top: 1px solid var(--cl-surface-2);
+}
+
+.chamelearn-card-section h3 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.chamelearn-steps-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #475569;
+}
+
+.chamelearn-notice {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    padding: 15px 20px;
+    border-radius: 8px;
+    color: #92400e;
+}
+
+@media (max-width: 1024px) {
+    .chamelearn-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .chamelearn-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .chamelearn-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .chamelearn-quick-actions {
+        grid-template-columns: 1fr;
+    }
+    .chamelearn-table th:nth-child(3),
+    .chamelearn-table td:nth-child(3),
+    .chamelearn-table th:nth-child(4),
+    .chamelearn-table td:nth-child(4) {
+        display: none;
+    }
+}
+
+/* ChameFlow AI admin menu icon */
+#adminmenu .toplevel_page_chameflow-ai .wp-menu-image img { width: 20px; height: 20px; object-fit: contain; padding: 5px 0; }

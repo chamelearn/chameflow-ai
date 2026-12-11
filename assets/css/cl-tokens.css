@@ -1,0 +1,44 @@
+/* ChameLearn single token set (spec Addendum) + alias layer. html:root outranks the plugin's older :root blocks wherever they load. */
+html:root{
+  /* colour: brand = Chame violet */
+--cl-primary-50:#f5f3ff;--cl-primary-100:#ede9fe;--cl-primary-200:#ddd6fe;--cl-primary-500:#8b5cf6;--cl-primary-600:#7c3aed;--cl-primary-700:#6d28d9;--cl-primary-900:#4c1d95;
+--cl-ink:#0f172a;--cl-ink-2:#334155;--cl-ink-3:#64748b;--cl-line:#e2e8f0;--cl-line-strong:#cbd5e1;--cl-bg:#f8fafc;--cl-surface:#fff;--cl-surface-2:#f1f5f9;
+--cl-success:#047857;--cl-success-soft:#ecfdf5;--cl-success-line:#a7f3d0;
+--cl-warning:#b45309;--cl-warning-soft:#fffbeb;--cl-warning-line:#fde68a;
+--cl-danger:#dc2626;--cl-danger-soft:#fef2f2;--cl-danger-line:#fecaca;
+--cl-info:#1d4ed8;--cl-info-soft:#eff6ff;--cl-info-line:#bfdbfe;
+--cl-xp:#f59e0b;
+  /* feedback tints: light translucent washes; solid only for the check/cross circle */
+  --cl-success-solid:#10b981; --cl-success-tint:rgba(16,185,129,.12); --cl-success-tint-line:rgba(16,185,129,.45); --cl-success-ink:#047857;
+  --cl-danger-solid:#ef4444;  --cl-danger-tint:rgba(239,68,68,.10);  --cl-danger-tint-line:rgba(239,68,68,.45);  --cl-danger-ink:#b91c1c;
+/* type (Cairo, Arabic-first) */
+--cl-font:'Cairo','Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;
+--cl-fs-xs:12px;--cl-fs-sm:14px;--cl-fs-md:16px;--cl-fs-lg:18px;--cl-fs-xl:20px;--cl-fs-2xl:24px;--cl-fs-3xl:30px;--cl-fs-4xl:36px;
+--cl-lh-body:1.75;--cl-lh-head:1.4;
+/* space 4px base */
+--cl-s1:4px;--cl-s2:8px;--cl-s3:12px;--cl-s4:16px;--cl-s5:20px;--cl-s6:24px;--cl-s8:32px;--cl-s10:40px;--cl-s12:48px;--cl-s16:64px;
+/* radii + shadow (kept from existing) */
+--cl-r-sm:8px;--cl-r-md:12px;--cl-r-lg:16px;--cl-r-xl:20px;--cl-r-pill:999px;
+--cl-sh-xs:0 1px 2px rgba(15,23,42,.05);--cl-sh-sm:0 2px 8px rgba(15,23,42,.06);--cl-sh-md:0 8px 24px rgba(15,23,42,.08);--cl-sh-lg:0 18px 45px rgba(15,23,42,.12);
+--cl-focus:0 0 0 3px rgba(124,58,237,.28);
+--cl-touch:44px;
+
+  /* categorical palette (mind map branches), 8 distinguishable hues, all AA on white */
+  --cl-cat-1:#7c3aed; --cl-cat-2:#1d4ed8; --cl-cat-3:#047857; --cl-cat-4:#b45309; --cl-cat-5:#dc2626; --cl-cat-6:#0e7490; --cl-cat-7:#be185d; --cl-cat-8:#4d7c0f;
+  /* ---- alias layer: the three old namespaces now read from the one token set ---- */
+  --cl-primary:var(--cl-primary-600); --cl-primary-hover:var(--cl-primary-700); --cl-primary-soft:var(--cl-primary-50); --cl-primary-border:var(--cl-primary-200);
+  --cl-secondary:var(--cl-primary-600); --cl-secondary-soft:var(--cl-primary-50);
+  --cl-border:var(--cl-line); --cl-border-strong:var(--cl-line-strong);
+  --cl-text:var(--cl-ink); --cl-text-secondary:var(--cl-ink-2); --cl-text-muted:var(--cl-ink-3); --cl-surface-subtle:var(--cl-surface-2);
+  --cl-radius-sm:var(--cl-r-sm); --cl-radius-md:var(--cl-r-md); --cl-radius-lg:var(--cl-r-lg); --cl-radius-xl:var(--cl-r-xl);
+  --cl-shadow-sm:var(--cl-sh-sm); --cl-shadow-md:var(--cl-sh-md); --cl-shadow-lg:var(--cl-sh-lg);
+  --primary-gradient-start:var(--cl-primary-500); --primary-gradient-end:var(--cl-primary-600);
+  --success-color:var(--cl-success); --error-color:var(--cl-danger); --warning-color:var(--cl-warning); --info-color:var(--cl-info);
+  --light-bg:var(--cl-bg); --medium-bg:var(--cl-surface-2); --border-color:var(--cl-line);
+  --dark-text:var(--cl-ink); --medium-text:var(--cl-ink-2); --light-text:var(--cl-ink-3);
+  --card-shadow:var(--cl-sh-xs); --hover-shadow:var(--cl-sh-md); --modal-shadow:var(--cl-sh-lg);
+  --border-radius-small:var(--cl-r-sm); --border-radius-medium:var(--cl-r-md); --border-radius-large:var(--cl-r-lg); --border-radius-xl:var(--cl-r-xl);
+  --sm-primary:var(--cl-primary-600); --sm-primary-dark:var(--cl-primary-700); --sm-secondary:var(--cl-primary-600);
+  --sm-text-dark:var(--cl-ink); --sm-text-medium:var(--cl-ink-2); --sm-text-light:var(--cl-ink-3); --sm-bg-card:var(--cl-surface);
+  --sm-warning:var(--cl-warning); --sm-danger:var(--cl-danger); --chamelearn-success:var(--cl-success);
+}

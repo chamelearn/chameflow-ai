@@ -1,0 +1,1434 @@
+# Copyright (C) 2026 Mostafa Khalid
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: ChameFlow AI 1.0.29\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/chameflow-ai\n"
+"POT-Creation-Date: 2026-12-08 17:10+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"X-Generator: ChameFlow AI source scan\n"
+"X-Domain: chameflow-ai\n"
+
+#: templates/admin-dashboard.php:164
+msgid "(Untitled)"
+msgstr ""
+
+#: includes/user-profile.php:620
+msgid "Acceptable"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:144
+msgid "Achievement"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:128
+msgid "Active Students"
+msgstr ""
+
+#: includes/user-profile.php:350
+msgid "active students"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:197
+msgid "Add new ChameFlow AI lesson"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:326
+msgid "Add New ChameFlow AI Lesson"
+msgstr ""
+
+#: templates/profile-settings.php:100
+msgid "Add Subject"
+msgstr ""
+
+#: templates/admin-dashboard.php:227
+msgid "Add subjects you teach in your profile."
+msgstr ""
+
+#: templates/profile-settings.php:84
+msgid "Add the subjects you teach. Each lesson will be linked to one of these subjects."
+msgstr ""
+
+#: includes/core.php:1194
+msgid "After saving, teachers and students will be able to:"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:177
+msgid "All"
+msgstr ""
+
+#: includes/student-progress.php:302
+msgid "Already recorded."
+msgstr ""
+
+#: chamelearn.php:73
+msgid "Another ChameLearn plugin cannot be activated while ChameFlow AI is active. Deactivate ChameFlow AI first, then activate the other plugin."
+msgstr ""
+
+#: includes/core.php:1437
+msgid "Answers"
+msgstr ""
+
+#: templates/admin-dashboard.php:205
+msgid "API Settings"
+msgstr ""
+
+#: includes/core.php:377
+msgid "Are you sure you want to delete this?"
+msgstr ""
+
+#: includes/core.php:1224
+msgid "at any time."
+msgstr ""
+
+#: includes/user-profile.php:653
+msgid "attempt"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:210
+#: includes/dashboards/teacher-dashboard.php:303
+msgid "Average"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:144
+msgid "Average Score"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:228
+msgid "Average student scores"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:92
+msgid "Average:"
+msgstr ""
+
+#: includes/user-profile.php:643
+msgid "Best score:"
+msgstr ""
+
+#: includes/core.php:375
+#: includes/dashboards/teacher-dashboard.php:337
+msgid "Cancel"
+msgstr ""
+
+#: includes/core.php:1491
+#: includes/core.php:1554
+#: includes/core.php:973
+#: includes/core.php:974
+msgid "ChameFlow AI"
+msgstr ""
+
+#: includes/core.php:1017
+#: includes/core.php:97
+msgid "ChameFlow AI Dashboard"
+msgstr ""
+
+#: includes/core.php:103
+msgid "ChameFlow AI Dashboard — Shows personalized content based on your role"
+msgstr ""
+
+#: includes/core.php:1429
+msgid "ChameFlow AI Exercise Results"
+msgstr ""
+
+#: includes/core.php:1455
+msgid "ChameFlow AI Lesson Reports"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:135
+#: includes/user-profile.php:357
+msgid "ChameFlow AI Lessons"
+msgstr ""
+
+#: includes/core.php:1548
+msgid "ChameFlow AI personal data was erased from the plugin tables and temporary AI file storage."
+msgstr ""
+
+#: includes/core.php:1477
+msgid "ChameFlow AI Preferences"
+msgstr ""
+
+#: includes/core.php:1405
+msgid "ChameFlow AI Progress"
+msgstr ""
+
+#: chamelearn.php:29
+msgid "ChameFlow AI was not loaded because another ChameLearn plugin is already active. Deactivate one of them."
+msgstr ""
+
+#: includes/core.php:1118
+msgid "ChameFlow AI — AI Settings"
+msgstr ""
+
+#: includes/core.php:1271
+msgid "ChameFlow AI — Today Summary"
+msgstr ""
+
+#: includes/user-profile.php:662
+msgid "Click on any lesson to start or continue it"
+msgstr ""
+
+#: includes/core.php:1143
+msgid "Click the button to go directly to the key creation page in Google AI Studio."
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:250
+msgid "Click to view lessons and students"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:131
+msgid "Completed %1$d out of %2$d lessons"
+msgstr ""
+
+#: includes/core.php:1438
+msgid "Completed At"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:170
+msgid "Completed exercises:"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:171
+msgid "Completed lessons:"
+msgstr ""
+
+#: includes/core.php:1410
+msgid "Completed Sections"
+msgstr ""
+
+#: templates/admin-dashboard.php:226
+msgid "Configure your Google Gemini API key in settings."
+msgstr ""
+
+#: includes/core.php:1317
+msgid "Connect Gemini"
+msgstr ""
+
+#: includes/core.php:1119
+msgid "Connect the plugin to Google Gemini to enable all smart educational features"
+msgstr ""
+
+#: includes/core.php:1124
+msgid "Connected"
+msgstr ""
+
+#: includes/core.php:1295
+msgid "Connected to Gemini AI"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:114
+msgid "Connected to:"
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:801
+#: includes/dashboards/dashboard-styles.php:828
+#: includes/dashboards/dashboard-styles.php:916
+msgid "Connection error"
+msgstr ""
+
+#: includes/core.php:776
+#: includes/core.php:848
+msgid "Connection error:"
+msgstr ""
+
+#: includes/core.php:1068
+#: includes/core.php:1078
+msgid "Connection failed:"
+msgstr ""
+
+#: includes/core.php:1073
+msgid "Connection successful! Key is working correctly."
+msgstr ""
+
+#: includes/core.php:1216
+msgid "Contains shortcode %s and appears in the plugin sidebar menu."
+msgstr ""
+
+#: includes/user-profile.php:658
+msgid "Continue lesson"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:149
+msgid "Continue Lessons"
+msgstr ""
+
+#: includes/core.php:1199
+msgid "Convert text to speech and vice versa for better accessibility"
+msgstr ""
+
+#: includes/core.php:1161
+msgid "Copy and paste the key here"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:330
+msgid "Course"
+msgstr ""
+
+#: includes/core.php:1142
+msgid "Create a Google AI Key (Free)"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:188
+msgid "Create a new subject in %s then add ChameFlow AI lessons to it"
+msgstr ""
+
+#: includes/core.php:1196
+msgid "Create and manage interactive lessons with full editing control"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:338
+msgid "Create Lesson"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:169
+msgid "Create Subject in %s"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:217
+msgid "Created"
+msgstr ""
+
+#: includes/core.php:1461
+msgid "Created At"
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:781
+msgid "Creating..."
+msgstr ""
+
+#: includes/core.php:1320
+#: includes/core.php:984
+#: includes/core.php:985
+msgid "Dashboard"
+msgstr ""
+
+#: includes/core.php:1208
+msgid "Dashboard Page"
+msgstr ""
+
+#: includes/core.php:245
+msgid "Dashboard shortcode is not available right now."
+msgstr ""
+
+#: templates/admin-dashboard.php:147
+msgid "Date"
+msgstr ""
+
+#: includes/core.php:376
+msgid "Delete"
+msgstr ""
+
+#: includes/core.php:1124
+msgid "Disconnected"
+msgstr ""
+
+#: includes/core.php:1223
+msgid "Do not share your Gemini key"
+msgstr ""
+
+#: includes/user-profile.php:369
+msgid "Draft"
+msgstr ""
+
+#: templates/admin-dashboard.php:115
+msgid "Drafts"
+msgstr ""
+
+#: templates/profile-settings.php:94
+msgid "e.g., Mathematics, Physics, Biology..."
+msgstr ""
+
+#: includes/user-profile.php:393
+msgid "Edit"
+msgstr ""
+
+#: includes/user-profile.php:393
+msgid "Edit lesson"
+msgstr ""
+
+#: templates/profile-settings.php:71
+msgid "Edit WordPress Profile"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:108
+msgid "Enroll in a subject from %s to see its interactive lessons here"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:334
+msgid "Enter lesson title"
+msgstr ""
+
+#: includes/core.php:372
+msgid "Error"
+msgstr ""
+
+#: includes/core.php:1077
+msgid "Error code:"
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:906
+msgid "Error loading modal"
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:763
+msgid "Error: Form elements not found"
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:866
+msgid "Error: Student interface not available. Please refresh the page."
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:835
+msgid "Error: Teacher interface not available. Please refresh the page."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:36
+#: includes/dashboards/teacher-dashboard.php:279
+#: includes/student-progress.php:563
+#: includes/student-progress.php:749
+#: includes/user-profile.php:617
+msgid "Excellent"
+msgstr ""
+
+#: includes/core.php:1434
+#: includes/dashboards/teacher-dashboard.php:306
+#: includes/student-progress.php:381
+msgid "Exercise"
+msgstr ""
+
+#: includes/user-profile.php:422
+msgid "exercise"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:135
+msgid "Exercise Success Rate"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:61
+msgid "Exercises Solved"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:93
+msgid "Exercises:"
+msgstr ""
+
+#: includes/core.php:1028
+msgid "Failed to create dashboard page. Please try again."
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:795
+#: includes/user-profile.php:473
+msgid "Failed to create lesson"
+msgstr ""
+
+#: includes/core.php:655
+#: includes/core.php:669
+msgid "Failed to generate valid JSON exercises"
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:824
+#: includes/dashboards/dashboard-styles.php:914
+msgid "Failed to load"
+msgstr ""
+
+#: includes/core.php:813
+msgid "Failed to read file content"
+msgstr ""
+
+#: includes/student-progress.php:400
+msgid "Failed to save to database."
+msgstr ""
+
+#: includes/file-upload-handler.php:214
+msgid "Failed to store the uploaded file."
+msgstr ""
+
+#: includes/core.php:803
+msgid "File does not exist on server"
+msgstr ""
+
+#: includes/file-upload-handler.php:111
+msgid "File size must be between 1 byte and 100MB."
+msgstr ""
+
+#: includes/core.php:808
+msgid "File too large for direct processing. Maximum 50MB."
+msgstr ""
+
+#: includes/file-upload-handler.php:260
+msgid "File uploaded. It will be sent as-is to Google Gemini when you generate a lesson section."
+msgstr ""
+
+#: includes/class-chamelearn-config.php:32
+msgid "Free"
+msgstr ""
+
+#: includes/core.php:1042
+msgid "Free Plan"
+msgstr ""
+
+#: includes/core.php:1295
+msgid "Gemini not connected"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:615
+msgid "General"
+msgstr ""
+
+#: includes/core.php:1197
+msgid "Generate exercises and assessments automatically (2 question types)"
+msgstr ""
+
+#: templates/admin-dashboard.php:229
+msgid "Generate summaries, explanations, and exercises automatically."
+msgstr ""
+
+#: includes/core.php:1148
+msgid "Get API Key from Google AI Studio"
+msgstr ""
+
+#: includes/core.php:1198
+msgid "Get smart explanations, summaries, and concepts for lessons"
+msgstr ""
+
+#: templates/admin-dashboard.php:224
+msgid "Getting Started"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:38
+#: includes/dashboards/teacher-dashboard.php:281
+#: includes/student-progress.php:571
+#: includes/student-progress.php:757
+#: includes/user-profile.php:619
+msgid "Good"
+msgstr ""
+
+#: includes/core.php:1224
+msgid "Google Cloud Console"
+msgstr ""
+
+#: includes/core.php:1358
+msgid "Google Gemini: <a href=\"https://ai.google.dev/gemini-api/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Terms</a> and <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy Policy</a>."
+msgstr ""
+
+#: includes/core.php:1153
+msgid "If the link doesn\\"
+msgstr ""
+
+#: includes/user-profile.php:614
+msgid "In progress"
+msgstr ""
+
+#: includes/student-progress.php:174
+#: includes/student-progress.php:244
+msgid "Incomplete data."
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:584
+msgid "Interactive lesson"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:236
+#: includes/student-progress.php:357
+msgid "Invalid data."
+msgstr ""
+
+#: includes/file-upload-handler.php:274
+msgid "Invalid file reference."
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:528
+msgid "Invalid lesson ID."
+msgstr ""
+
+#: includes/student-progress.php:327
+msgid "Invalid score data."
+msgstr ""
+
+#: includes/user-profile.php:335
+#: includes/user-profile.php:516
+msgid "Invalid security token"
+msgstr ""
+
+#: includes/core.php:575
+#: includes/file-upload-handler.php:84
+#: includes/interactive-lessons/lesson-editor.php:119
+#: includes/interactive-lessons/lesson-editor.php:227
+#: includes/interactive-lessons/lesson-editor.php:348
+#: includes/interactive-lessons/lesson-editor.php:395
+#: includes/interactive-lessons/lesson-editor.php:455
+#: includes/interactive-lessons/lesson-editor.php:491
+#: includes/interactive-lessons/lesson-editor.php:518
+#: includes/interactive-lessons/lesson-editor.php:557
+#: includes/interactive-lessons/lesson-editor.php:601
+#: includes/interactive-lessons/lesson-editor.php:86
+#: includes/student-progress.php:164
+#: includes/student-progress.php:233
+#: includes/student-progress.php:316
+#: includes/user-profile.php:302
+#: includes/user-profile.php:455
+msgid "Invalid security token."
+msgstr ""
+
+#: includes/file-upload-handler.php:105
+msgid "Invalid uploaded file."
+msgstr ""
+
+#: includes/core.php:1152
+msgid "Just click \"Create API Key\" on the page that opens."
+msgstr ""
+
+#: includes/core.php:1053
+msgid "Key is empty."
+msgstr ""
+
+#: includes/core.php:1412
+msgid "Last Accessed"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:127
+msgid "Lesson Completion"
+msgstr ""
+
+#: includes/user-profile.php:472
+msgid "Lesson created successfully"
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:789
+msgid "Lesson created successfully!\n\nDo you want to open the lesson editor now?"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:549
+msgid "Lesson deleted successfully!"
+msgstr ""
+
+#: includes/core.php:1408
+#: includes/core.php:1432
+#: includes/core.php:1458
+msgid "Lesson ID"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:150
+#: includes/interactive-lessons/lesson-editor.php:351
+#: includes/interactive-lessons/lesson-editor.php:89
+#: includes/student-progress.php:417
+#: includes/student-progress.php:467
+msgid "Lesson ID is required."
+msgstr ""
+
+#: includes/core.php:231
+msgid "Lesson not found with this ID."
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:535
+msgid "Lesson not found."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:176
+msgid "Lesson progress"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:312
+msgid "Lesson Progress"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:334
+msgid "Lesson Title"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:143
+#: includes/dashboards/teacher-dashboard.php:209
+msgid "Lessons"
+msgstr ""
+
+#: includes/user-profile.php:351
+msgid "lessons"
+msgstr ""
+
+#: includes/class-chamelearn-lms-bridge.php:1110
+msgid "Linking failed."
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:331
+msgid "Loading courses..."
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:908
+msgid "Loading lessons..."
+msgstr ""
+
+#: includes/core.php:371
+#: includes/dashboards/dashboard-styles.php:813
+msgid "Loading..."
+msgstr ""
+
+#: includes/user-profile.php:488
+msgid "log in"
+msgstr ""
+
+#: templates/profile-settings.php:81
+msgid "Manage Subjects"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:258
+msgid "Mind Maps"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:262
+msgid "Mind maps are available in ChameFlow Pro."
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:191
+msgid "Missing data (content, key, or subject ID)."
+msgstr ""
+
+#: includes/core.php:1332
+msgid "Multiple Choice"
+msgstr ""
+
+#: includes/core.php:1038
+#: includes/core.php:993
+#: includes/core.php:994
+msgid "My Plan"
+msgstr ""
+
+#: templates/admin-dashboard.php:209
+msgid "My Profile"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:104
+msgid "My Subjects"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:40
+#: includes/dashboards/teacher-dashboard.php:283
+#: includes/user-profile.php:621
+msgid "Needs improvement"
+msgstr ""
+
+#: includes/student-progress.php:579
+#: includes/student-progress.php:765
+msgid "Needs Improvement"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:139
+msgid "New interactive lesson"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:171
+msgid "New Lesson"
+msgstr ""
+
+#: includes/user-profile.php:405
+msgid "No active students in ChameFlow AI lessons for this subject"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:272
+msgid "No active students yet"
+msgstr ""
+
+#: includes/user-profile.php:362
+msgid "No ChameFlow AI lessons in this subject yet"
+msgstr ""
+
+#: includes/core.php:794
+msgid "No content generated"
+msgstr ""
+
+#: includes/core.php:871
+msgid "No content generated from file"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:108
+msgid "No enrolled subjects"
+msgstr ""
+
+#: includes/file-upload-handler.php:96
+msgid "No file sent."
+msgstr ""
+
+#: includes/core.php:761
+#: includes/core.php:799
+msgid "No Google Gemini API key is set. Go to ChameFlow AI > Settings, add your key and save it, then try again."
+msgstr ""
+
+#: includes/user-profile.php:539
+msgid "No lessons yet"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:207
+msgid "No results yet. Start solving exercises!"
+msgstr ""
+
+#: templates/profile-settings.php:117
+msgid "No subjects added yet. Add your first subject above."
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:188
+msgid "No subjects yet"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:33
+#: includes/dashboards/teacher-dashboard.php:278
+#: includes/user-profile.php:613
+msgid "Not started"
+msgstr ""
+
+#: includes/student-progress.php:559
+msgid "Not Started"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:156
+#: includes/user-profile.php:662
+msgid "Note:"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:25
+msgid "Only teachers can edit."
+msgstr ""
+
+#: includes/core.php:1212
+msgid "Open"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:67
+msgid "Overall Average"
+msgstr ""
+
+#: includes/user-profile.php:354
+msgid "Overall average"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:71
+msgid "Overall Grade"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:122
+msgid "Overall Subject Progress"
+msgstr ""
+
+#: includes/core.php:1209
+msgid "Page was created automatically when the plugin was activated:"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:39
+#: includes/dashboards/teacher-dashboard.php:282
+#: includes/student-progress.php:575
+#: includes/student-progress.php:761
+msgid "Pass"
+msgstr ""
+
+#: includes/core.php:1171
+msgid "Paste key here, e.g.: AIzaSyB..."
+msgstr ""
+
+#: includes/user-profile.php:488
+msgid "Please %s to view your settings."
+msgstr ""
+
+#: includes/class-chamelearn-config.php:57
+msgid "Please choose at least one question per exercise."
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:769
+msgid "Please enter lesson title"
+msgstr ""
+
+#: templates/admin-dashboard.php:83
+msgid "Plugin Settings"
+msgstr ""
+
+#: includes/user-profile.php:396
+msgid "Preview"
+msgstr ""
+
+#: includes/user-profile.php:396
+msgid "Preview as student"
+msgstr ""
+
+#: templates/admin-dashboard.php:230
+msgid "Publish and share the lesson with your students."
+msgstr ""
+
+#: includes/user-profile.php:369
+#: templates/admin-dashboard.php:105
+msgid "Published"
+msgstr ""
+
+#: includes/core.php:1303
+msgid "Published Lessons"
+msgstr ""
+
+#: includes/class-chamelearn-config.php:73
+msgid "Question type \"%s\" is not supported by this plugin."
+msgstr ""
+
+#: templates/admin-dashboard.php:196
+msgid "Quick Actions"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:94
+msgid "Rank:"
+msgstr ""
+
+#: includes/core.php:1193
+msgid "Ready! Start using smart features"
+msgstr ""
+
+#: templates/admin-dashboard.php:136
+msgid "Recent Lessons"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:204
+msgid "Recent Results"
+msgstr ""
+
+#: includes/student-progress.php:288
+msgid "Recorded."
+msgstr ""
+
+#: includes/core.php:1460
+msgid "Report"
+msgstr ""
+
+#: includes/core.php:374
+msgid "Save"
+msgstr ""
+
+#: includes/user-profile.php:310
+msgid "Save failed."
+msgstr ""
+
+#: includes/student-progress.php:335
+msgid "Save failed: Invalid lesson ID (0)."
+msgstr ""
+
+#: includes/student-progress.php:347
+msgid "Save failed: Lesson not found in database."
+msgstr ""
+
+#: includes/core.php:1177
+msgid "Save Key"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:336
+msgid "Saved"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:322
+msgid "Saved and published successfully"
+msgstr ""
+
+#: includes/core.php:1435
+msgid "Score"
+msgstr ""
+
+#: includes/student-progress.php:366
+msgid "Score already recorded for this exercise session."
+msgstr ""
+
+#: includes/student-progress.php:394
+msgid "Score saved successfully."
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:219
+msgid "Section completion rate"
+msgstr ""
+
+#: includes/core.php:1411
+msgid "Section Scores"
+msgstr ""
+
+#: includes/core.php:1221
+msgid "Security Notes"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:264
+msgid "See ChameFlow Pro"
+msgstr ""
+
+#: includes/core.php:1002
+#: includes/core.php:1003
+#: includes/core.php:1317
+msgid "Settings"
+msgstr ""
+
+#: includes/user-profile.php:309
+msgid "Settings saved successfully"
+msgstr ""
+
+#: includes/core.php:221
+msgid "Shortcode error: You must specify lesson_id and subject_id."
+msgstr ""
+
+#: includes/core.php:1173
+msgid "Show/Hide"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:107
+msgid "Source file detached."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:187
+msgid "Start from the basics! Review the lessons and try again."
+msgstr ""
+
+#: includes/user-profile.php:658
+msgid "Start lesson"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:149
+msgid "Start Lessons"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:195
+msgid "Start Review"
+msgstr ""
+
+#: includes/core.php:1260
+msgid "Start Setup ←"
+msgstr ""
+
+#: templates/admin-dashboard.php:146
+msgid "Status"
+msgstr ""
+
+#: includes/user-profile.php:383
+#: includes/user-profile.php:647
+msgid "student"
+msgstr ""
+
+#: templates/profile-settings.php:61
+msgid "Student Account"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:45
+msgid "Student Dashboard"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:224
+msgid "Student Exercise Success Rate"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:215
+msgid "Student Lesson Completion"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:208
+#: includes/user-profile.php:358
+msgid "Students"
+msgstr ""
+
+#: templates/admin-dashboard.php:145
+msgid "Subject"
+msgstr ""
+
+#: includes/user-profile.php:650
+msgid "Subject average:"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:346
+msgid "Subject Details"
+msgstr ""
+
+#: includes/core.php:1409
+#: includes/core.php:1433
+#: includes/core.php:1459
+msgid "Subject ID"
+msgstr ""
+
+#: includes/user-profile.php:460
+msgid "Subject ID and title are required"
+msgstr ""
+
+#: includes/user-profile.php:338
+#: includes/user-profile.php:520
+msgid "Subject ID is required"
+msgstr ""
+
+#: includes/class-chamelearn-lms-bridge.php:1086
+#: includes/class-chamelearn-lms-bridge.php:1105
+msgid "Subject ID is required."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:236
+msgid "Subject Lessons"
+msgstr ""
+
+#: includes/class-chamelearn-lms-bridge.php:1108
+msgid "Subject linked successfully."
+msgstr ""
+
+#: includes/user-profile.php:341
+msgid "Subject not found"
+msgstr ""
+
+#: includes/user-profile.php:463
+msgid "Subject not found in LMS system"
+msgstr ""
+
+#: includes/dashboards/dashboard-styles.php:750
+msgid "Subject: "
+msgstr ""
+
+#: includes/core.php:1309
+#: templates/admin-dashboard.php:125
+msgid "Subjects"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:156
+msgid "Subjects are managed via %s. Add subjects there, then come back here to add interactive ChameFlow AI lessons inside them."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:159
+msgid "Subjects Needing More Focus"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:162
+msgid "Subjects with ChameFlow AI Lessons"
+msgstr ""
+
+#: includes/core.php:373
+#: includes/dashboards/student-dashboard.php:145
+msgid "Success"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:180
+msgid "Success rate"
+msgstr ""
+
+#: templates/profile-settings.php:60
+msgid "Teacher Account"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:107
+#: templates/admin-dashboard.php:73
+msgid "Teacher Dashboard"
+msgstr ""
+
+#: includes/core.php:1182
+msgid "Test Connection"
+msgstr ""
+
+#: includes/core.php:631
+msgid "Text is required"
+msgstr ""
+
+#: includes/core.php:636
+msgid "Text is too long. Maximum: 250,000 characters."
+msgstr ""
+
+#: includes/core.php:859
+msgid "The configured Google Gemini model or API plan does not support this file type for direct processing. Please choose a supported Gemini model or file format."
+msgstr ""
+
+#: includes/core.php:1044
+msgid "The Free edition includes the core interactive lesson workflow. Upgrade when you need the advanced paid capabilities."
+msgstr ""
+
+#: includes/core.php:1225
+msgid "The free tier is sufficient for most classrooms."
+msgstr ""
+
+#: includes/core.php:1164
+msgid "The key starts with %s. Do not share it with anyone."
+msgstr ""
+
+#: includes/user-profile.php:539
+msgid "The teacher has not added any published interactive lessons for this subject yet"
+msgstr ""
+
+#: includes/file-upload-handler.php:279
+#: includes/file-upload-handler.php:284
+msgid "The uploaded file has expired. Please upload it again."
+msgstr ""
+
+#: includes/file-upload-handler.php:293
+msgid "The uploaded file is no longer available."
+msgstr ""
+
+#: includes/file-upload-handler.php:146
+msgid "The uploaded file type does not match its extension."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:160
+msgid "These subjects need more focus and practice. Don\\"
+msgstr ""
+
+#: includes/file-upload-handler.php:166
+msgid "This exact file is already attached to the lesson and was reused."
+msgstr ""
+
+#: includes/file-upload-handler.php:119
+msgid "This file type is not supported for AI processing."
+msgstr ""
+
+#: includes/core.php:233
+msgid "This lesson is not available for students right now."
+msgstr ""
+
+#: templates/admin-dashboard.php:144
+msgid "Title"
+msgstr ""
+
+#: includes/core.php:1258
+msgid "To enable smart educational features, connect the plugin to a free Google Gemini key."
+msgstr ""
+
+#: includes/core.php:1133
+msgid "To enable smart features, you need to connect the plugin to a free Google AI key. The process is simple and takes less than two minutes."
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:233
+msgid "Top Students"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:269
+msgid "Top Students in ChameFlow AI Lessons"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:79
+msgid "Top Subjects You Excelled In"
+msgstr ""
+
+#: templates/admin-dashboard.php:95
+msgid "Total Lessons"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:121
+msgid "Total Students"
+msgstr ""
+
+#: includes/core.php:1200
+msgid "Track basic student progress and interaction reports"
+msgstr ""
+
+#: includes/core.php:1333
+msgid "True/False"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:261
+msgid "Turn a lesson into a visual mind map"
+msgstr ""
+
+#: includes/file-upload-handler.php:62
+msgid "Unable to create the temporary AI file directory."
+msgstr ""
+
+#: includes/user-profile.php:336
+#: includes/user-profile.php:452
+msgid "Unauthorized"
+msgstr ""
+
+#: includes/class-chamelearn-lms-bridge.php:1082
+#: includes/class-chamelearn-lms-bridge.php:1100
+#: includes/student-progress.php:410
+#: includes/student-progress.php:458
+msgid "Unauthorized."
+msgstr ""
+
+#: includes/core.php:783
+#: includes/core.php:856
+msgid "Unknown error"
+msgstr ""
+
+#: includes/core.php:534
+msgid "Unknown section"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:218
+msgid "Unspecified"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:205
+msgid "Updated"
+msgstr ""
+
+#: includes/core.php:1045
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:191
+msgid "Very close to excelling! Focus on the exercises you got wrong."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:37
+#: includes/dashboards/teacher-dashboard.php:280
+#: includes/student-progress.php:567
+#: includes/student-progress.php:753
+#: includes/user-profile.php:618
+msgid "Very Good"
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:403
+msgid "Video ID is required."
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:335
+msgid "Video URL (YouTube / Vimeo / Local) - Optional"
+msgstr ""
+
+#: templates/admin-dashboard.php:219
+msgid "View Site"
+msgstr ""
+
+#: includes/user-profile.php:348
+msgid "View subject in"
+msgstr ""
+
+#: includes/dashboards/teacher-dashboard.php:200
+msgid "View subject in %s"
+msgstr ""
+
+#: templates/admin-dashboard.php:228
+msgid "Visit a page with a video to create your first lesson."
+msgstr ""
+
+#: templates/admin-dashboard.php:185
+msgid "Visit any YouTube video on your site to start creating interactive lessons."
+msgstr ""
+
+#: templates/admin-dashboard.php:75
+msgid "Welcome back! Here is an overview of your lessons and activity."
+msgstr ""
+
+#: includes/core.php:1132
+#: includes/core.php:1257
+msgid "Welcome to ChameFlow AI!"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:48
+#: includes/dashboards/teacher-dashboard.php:110
+msgid "Welcome, %s"
+msgstr ""
+
+#: includes/core.php:1223
+msgid "with anyone."
+msgstr ""
+
+#: templates/admin-dashboard.php:215
+msgid "WordPress Profile"
+msgstr ""
+
+#: includes/core.php:1436
+msgid "XP Earned"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:57
+msgid "XP Points"
+msgstr ""
+
+#: includes/user-profile.php:525
+msgid "You are not enrolled in this subject."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:189
+msgid "You are on the right track! Review the difficult concepts."
+msgstr ""
+
+#: includes/core.php:1224
+msgid "You can delete it from"
+msgstr ""
+
+#: includes/file-upload-handler.php:288
+msgid "You do not have access to this file."
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:502
+msgid "You do not have permission to access this lesson."
+msgstr ""
+
+#: includes/core.php:1035
+#: includes/core.php:1085
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:522
+#: includes/interactive-lessons/lesson-editor.php:537
+msgid "You do not have permission to delete this lesson."
+msgstr ""
+
+#: includes/core.php:568
+msgid "You do not have permission to generate lesson content."
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:100
+#: includes/interactive-lessons/lesson-editor.php:186
+#: includes/interactive-lessons/lesson-editor.php:268
+msgid "You do not have permission to modify this lesson."
+msgstr ""
+
+#: includes/file-upload-handler.php:92
+msgid "You do not have permission to upload lesson files."
+msgstr ""
+
+#: templates/admin-dashboard.php:24
+msgid "You do not have permission to view this dashboard."
+msgstr ""
+
+#: templates/admin-dashboard.php:183
+msgid "You have not created any lessons yet."
+msgstr ""
+
+#: includes/user-profile.php:522
+msgid "You must be logged in to access lessons."
+msgstr ""
+
+#: includes/file-upload-handler.php:88
+msgid "You must be logged in to upload a file."
+msgstr ""
+
+#: includes/class-chamelearn-lms-bridge.php:1051
+#: includes/class-chamelearn-lms-bridge.php:1068
+#: includes/core.php:571
+#: includes/interactive-lessons/lesson-editor.php:345
+#: includes/student-progress.php:167
+#: includes/student-progress.php:236
+#: includes/student-progress.php:320
+msgid "You must be logged in."
+msgstr ""
+
+#: includes/user-profile.php:298
+msgid "You must log in first."
+msgstr ""
+
+#: includes/interactive-lessons/lesson-editor.php:21
+msgid "You must log in."
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:139
+msgid "Your average score in %d exercises"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:169
+msgid "Your average score:"
+msgstr ""
+
+#: includes/core.php:1042
+msgid "Your current ChameFlow AI plan"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:52
+msgid "Your lessons via:"
+msgstr ""
+
+#: templates/profile-settings.php:37
+msgid "Your Profile"
+msgstr ""
+
+#: includes/dashboards/student-dashboard.php:172
+msgid "Your rank in subject:"
+msgstr ""
+
+#: templates/profile-settings.php:106
+msgid "Your Subjects:"
+msgstr ""
+
+#: includes/core.php:1095
+msgid "✅ Google AI key saved successfully."
+msgstr ""
