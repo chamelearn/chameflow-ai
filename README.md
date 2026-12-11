@@ -8,6 +8,14 @@ The generation calls the Google Gemini API with an API key the site owner adds i
 
 This repository is the source of the free build published on WordPress.org: <https://wordpress.org/plugins/chameflow-ai/>
 
+## Quick answers
+
+- **What does it cost?** The plugin is free and needs no licence key. You supply your own Google Gemini API key, so generation is billed to your Google account. There is no account or subscription with us.
+- **Will it work with my LMS?** Tutor LMS is the one that has been tested. Adapter code for LearnDash, LifterLMS, Sensei, Masteriyo and Academy ships in the plugin but is untested, so assume it does not work yet.
+- **Do I have to rewrite everything it writes?** No, but you should read it. Every generated section and every question can be edited in place before you publish, and nothing reaches students until you publish the lesson.
+- **Can I use it without an LMS?** Yes. Teachers can create, publish and edit lessons on a plain WordPress site, and a logged-in student can open a lesson from its page or video. There is no course or enrolment layer, so nothing delivers lessons to a class list.
+- **Where does my content go?** Lesson content and results stay in your site's database. Lesson text or an uploaded file is sent to Google Gemini only when someone on the site asks for an AI action. Uploaded files expire after three days, and the plugin has no analytics or telemetry.
+
 ## What it does
 
 - Create a lesson from typed text or an uploaded file (PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, TXT, CSV, images, audio and video files).
